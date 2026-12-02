@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
       - name: Checker tests
         run: python3 test_verify.py
       - name: Generated classes match the protos

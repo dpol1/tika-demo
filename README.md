@@ -101,7 +101,7 @@ See [`verify.py`](verify.py) for the checks and [`sample-run/`](sample-run/) for
 
 ## Run it
 
-Requires Java 17+, Maven, Docker and Python 3.9+, on Linux or macOS; on Windows use WSL2. Docker
+Requires Java 25, Maven, Docker and Python 3.9+, on Linux or macOS; on Windows use WSL2. Docker
 runs URLFrontier, the service that holds the crawl queue. The web server's default host name
 is a nip.io name, which resolves to 127.0.0.1 through public DNS.
 [`sample-run/manifest.txt`](sample-run/manifest.txt) records the system and versions of the
@@ -142,8 +142,9 @@ Environment variables:
 - `FIXTURE_HOST`: host name of the web server (default a nip.io name for 127.0.0.1). Offline,
   add a name for 127.0.0.1 to `/etc/hosts` and use it here.
 - `FIXTURE_BIND`: address the web server listens on (default 127.0.0.1).
-- `SC_VERSION`, `STORM_VERSION`, `URLFRONTIER_VERSION`: StormCrawler 3.7.0, Storm 2.8.9 and
-  URLFrontier 2.5 by default.
+- `SC_VERSION`, `STORM_VERSION`, `URLFRONTIER_VERSION`: StormCrawler 4.0.0, Storm 3.2.0 and
+  URLFrontier 2.6 by default. The status updater reads the spout's `status` stream, which
+  StormCrawler added in 4.0.0. With 3.7.0, Storm rejects the topology.
 
 If it fails, `out/tika-server.log` and `out/topology.log` hold the logs of Tika and of the
 crawl. The script stops early when the host name does not resolve, when Tika is not built,
