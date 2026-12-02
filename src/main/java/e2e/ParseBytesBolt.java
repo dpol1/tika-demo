@@ -36,8 +36,10 @@ import org.apache.tika.grpc.v2.TikaV2ServiceGrpc;
  * copies Tika's results into the tuple's metadata under {@code tika.} and passes the tuple on.
  *
  * <p>A parse failure is part of the reply (status and errors), so that tuple still goes on.
- * When Tika cannot be reached the call is retried; if it still fails the tuple is failed, so
- * the spout hands the URL out again instead of the document being lost.
+ * A call that ends UNAVAILABLE is retried. If the last attempt also ends UNAVAILABLE, or the
+ * thread is interrupted while waiting to retry, the bolt fails the tuple and emits nothing.
+ * URLFrontier hands that URL out again {@code topology.message.timeout.secs} seconds after it
+ * last did.
  */
 public class ParseBytesBolt extends BaseRichBolt {
 
@@ -135,6 +137,11 @@ public class ParseBytesBolt extends BaseRichBolt {
                 line.put("error", e.getStatus().toString());
                 unreachable = e.getStatus().getCode() == Status.Code.UNAVAILABLE;
                 metadata.setValue("tika.status", "RPC_" + e.getStatus().getCode());
+            } catch (InterruptedException e) {
+                // Thrown only by the wait that follows an UNAVAILABLE attempt.
+                Thread.currentThread().interrupt();
+                line.put("error", e.toString());
+                unreachable = true;
             } catch (Exception e) {
                 line.put("error", e.toString());
                 metadata.setValue("tika.status", "CLIENT_ERROR");
