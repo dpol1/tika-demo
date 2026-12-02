@@ -11,12 +11,11 @@ those exact bytes and never downloads the page a second time. The checker, `veri
 confirms it: the web server logs one GET per URL, and the SHA-256 that ParseBytesBolt computes
 over the bytes it sends equals `origin.sha256` in Tika's reply.
 
-`ParseBytes` and `Document` are not released yet. The demo builds Tika from the branch
-[`tika-demo`](https://github.com/ai-pipestream/tika/tree/tika-demo) on a fork: Apache Tika
-`main` plus the commits of
+`ParseBytes` and `Document` are not released yet. The demo builds Tika from the
+[`tika-demo`](https://github.com/ai-pipestream/tika/tree/tika-demo) branch of the
+ai-pipestream/tika fork: a recent Apache Tika `main` plus the commits of
 [TIKA-4766](https://issues.apache.org/jira/browse/TIKA-4766) (the `Document`) and
-[TIKA-4795](https://issues.apache.org/jira/browse/TIKA-4795) (`ParseBytes`). `tika_server_sha`
-in [`sample-run/manifest.txt`](sample-run/manifest.txt) is the Tika commit of the recorded run.
+[TIKA-4795](https://issues.apache.org/jira/browse/TIKA-4795) (`ParseBytes`).
 
 Some metadata values arrive typed, such as `xmpTPg:NPages` of a PDF as an integer. The type
 of a key comes from the Tika class that declares it: the CSV parser declares `csv:num-rows`
@@ -105,9 +104,10 @@ Requires Java 25, Maven, Docker and Python 3.9+, on Linux or macOS; on Windows u
 runs URLFrontier, the service that holds the crawl queue. The web server's default host name
 is a nip.io name, which resolves to 127.0.0.1 through public DNS.
 [`sample-run/manifest.txt`](sample-run/manifest.txt) records the system and versions of the
-recorded run.
+recorded run. Its `tika_server_sha` is the Tika commit of that run, which can be older than the
+branch.
 
-Build tika-grpc from the branch, in a folder next to this repository:
+Build tika-grpc from the fork's `tika-demo` branch, in a folder next to this repository:
 
 ```sh
 git clone https://github.com/dpol1/tika-demo.git
@@ -147,9 +147,12 @@ Environment variables:
   StormCrawler added in 4.0.0. With 3.7.0, Storm rejects the topology.
 
 If it fails, `out/tika-server.log` and `out/topology.log` hold the logs of Tika and of the
-crawl. The script stops early when the host name does not resolve, when Tika is not built,
-when the protos in `proto/` differ from the ones in `TIKA_DIR`, or when a server does not open
-its port.
+crawl. The script stops early when:
+
+- the host name does not resolve
+- Tika is not built
+- `document.proto` or `tika_v2.proto` in `proto/` differs from the copy in `TIKA_DIR`
+- a server does not open its port
 
 ## Using your own tika-grpc server
 
@@ -167,11 +170,13 @@ recorded run does not cover this mode.
 [`gen-stubs.sh`](gen-stubs.sh) regenerates `src/main/java/org/apache/tika/grpc/v2` from the
 protos in `proto/`. [`test_verify.py`](test_verify.py) runs the checker against broken runs and
 checks that `sample-run/verify.txt` matches the checker's output. CI runs both on every push.
-The `run` workflow, started by hand from the Actions tab, builds Tika from the `tika-demo`
-branch, runs `run.sh` and uploads `out/` as a workflow artifact.
+The `run` workflow, started by hand from the Actions tab, builds Tika from the fork's
+`tika-demo` branch, runs `run.sh` and uploads `out/` as a workflow artifact.
 
-When the `tika-demo` branch changes its protos, copy them into `proto/`, run `gen-stubs.sh` and
-update the commit in [NOTICE](NOTICE). `document.proto` imports `google/protobuf/any.proto`,
+When the protos on the fork's `tika-demo` branch change, `run.sh` stops. Copy `document.proto`
+and `tika_v2.proto` from `tika-grpc-api/src/main/proto/org/apache/tika/grpc/v2/` in the Tika
+checkout to `proto/org/apache/tika/grpc/v2/`, run `gen-stubs.sh`, and put the Tika commit you
+copied from in [NOTICE](NOTICE). `document.proto` imports `google/protobuf/any.proto`,
 which is copied into `proto/` from protobuf-java 3.25.x.
 
 ## License
