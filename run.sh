@@ -8,9 +8,9 @@ cd "$(dirname "$0")"
 RUN_MINUTES="${RUN_MINUTES:-2}"
 TIKA_DIR="${TIKA_DIR:-../tika-4795-demo}"
 TIKA_TARGET="${TIKA_TARGET:-}"
-SC_VERSION="${SC_VERSION:-3.7.0}"
-STORM_VERSION="${STORM_VERSION:-2.8.9}"
-URLFRONTIER_VERSION="${URLFRONTIER_VERSION:-2.5}"
+SC_VERSION="${SC_VERSION:-4.0.0}"
+STORM_VERSION="${STORM_VERSION:-3.2.0}"
+URLFRONTIER_VERSION="${URLFRONTIER_VERSION:-2.6}"
 FIXTURE_HOST="${FIXTURE_HOST:-parsebytes.127.0.0.1.nip.io}"
 FIXTURE_BIND="${FIXTURE_BIND:-127.0.0.1}"
 CP_FILE="$TIKA_DIR/tika-grpc/target/cp.txt"
@@ -37,7 +37,9 @@ if [ -z "$TIKA_TARGET" ]; then
     [ -f "$CP_FILE" ] || { echo "missing $CP_FILE: build tika-grpc in $TIKA_DIR with the mvnw command in README.md"; exit 2; }
     for f in document.proto tika_v2.proto; do
         cmp -s "proto/org/apache/tika/grpc/v2/$f" "$TIKA_DIR/tika-grpc-api/src/main/proto/org/apache/tika/grpc/v2/$f" \
-            || { echo "proto/org/apache/tika/grpc/v2/$f differs from the one in $TIKA_DIR: copy it, run gen-stubs.sh and update NOTICE"; exit 2; }
+            || { echo "proto/org/apache/tika/grpc/v2/$f differs from the copy in $TIKA_DIR"
+                 echo "update $TIKA_DIR to the tika-demo branch and rebuild it, or, if it is current, follow \"Updating the protos\" in README.md"
+                 exit 2; }
     done
 fi
 
@@ -105,7 +107,7 @@ echo ">>> manifest"
     python3 -c 'import hashlib, sys
 for f in sys.argv[1:]:
     print("sha256", hashlib.sha256(open(f, "rb").read()).hexdigest(), "", f)' proto/org/apache/tika/grpc/v2/*.proto tika/config.template.json testserver/server.py testserver/fixture.pdf testserver/fixture.csv testserver/docs/*.pdf testserver/seeds.txt
-    echo "java=$(java -version 2>&1 | head -1)"
+    echo "java=$(java -version 2>&1 | grep -m1 version)"
     echo "maven=$(mvn -v 2>/dev/null | head -1)"
     echo "docker=$(docker version --format '{{.Server.Version}}' 2>/dev/null)"
     echo "python=$(python3 --version 2>&1)"

@@ -60,6 +60,7 @@ public class CrawlTopology {
         builder.setBolt("parse", new JSoupParserBolt(), 1).localOrShuffleGrouping("parsebytes");
         builder.setBolt("index", new StdOutIndexer(), 1).localOrShuffleGrouping("parse");
         builder.setBolt("status", new StatusUpdaterBolt(), 1)
+                .fieldsGrouping("spout", "status", new Fields("url"))
                 .fieldsGrouping("fetcher", "status", new Fields("url"))
                 .fieldsGrouping("parse", "status", new Fields("url"))
                 .fieldsGrouping("index", "status", new Fields("url"));

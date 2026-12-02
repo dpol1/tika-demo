@@ -11,10 +11,10 @@
 
     <!-- run.sh overrides these with -Dstormcrawler.version=... -Dstorm.version=... -->
     <properties>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <stormcrawler.version>3.7.0</stormcrawler.version>
-        <storm.version>2.8.9</storm.version>
+        <stormcrawler.version>4.0.0</stormcrawler.version>
+        <storm.version>3.2.0</storm.version>
     </properties>
 
     <dependencies>
