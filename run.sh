@@ -38,7 +38,7 @@ if [ -z "$TIKA_TARGET" ]; then
     for f in document.proto tika_v2.proto; do
         cmp -s "proto/org/apache/tika/grpc/v2/$f" "$TIKA_DIR/tika-grpc-api/src/main/proto/org/apache/tika/grpc/v2/$f" \
             || { echo "proto/org/apache/tika/grpc/v2/$f differs from the copy in $TIKA_DIR"
-                 echo "update $TIKA_DIR to the tika-demo branch and rebuild it, or, if it is current, follow \"Changing the demo\" in README.md"
+                 echo "update $TIKA_DIR to the tika-demo branch and rebuild it, or, if it is current, follow \"Updating the protos\" in README.md"
                  exit 2; }
     done
 fi
