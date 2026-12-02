@@ -3,7 +3,8 @@
 StormCrawler fetches pages, PDFs and a CSV file from a local web server and sends their
 bytes to Apache Tika over gRPC. Tika's `ParseBytes` call parses those bytes and returns a
 typed `Document` with metadata and parse status. The bolt that talks to Tika uses only the
-classes generated from Tika's proto files.
+classes generated from Tika's proto files, and adds Tika's results to the crawl's metadata
+as `tika.*` fields, which the indexer prints.
 
 A crawler already holds the bytes of every page it fetches. With `ParseBytes`, Tika parses
 those exact bytes and never downloads the page a second time. The checker, `verify.py`,
@@ -34,18 +35,30 @@ flowchart LR
     seeds --> frontier[URLFrontier]
     frontier --> fetcher[StormCrawler fetcher]
     web[local web server] -- pages, PDFs, CSV --> fetcher
-    fetcher --> jsoup[JSoupParserBolt] --> indexer["indexer (stdout)"]
     fetcher --> bolt[ParseBytesBolt]
     bolt -- "ParseBytes (gRPC)" --> tika[Tika]
     tika -- Document --> bolt
+    bolt -- "tika.* metadata" --> jsoup[JSoupParserBolt] --> indexer["indexer (stdout)"]
     bolt --> results["out/results.jsonl"]
     results --> verify[verify.py]
+    indexer -- out/index.log --> verify
     web -- access log --> verify
 ```
 
+ParseBytesBolt sits between the fetcher and `JSoupParserBolt`, which still discovers the links
+of HTML pages. A parse failure comes back inside the `Document` (status and errors), so that
+document still goes on to the indexer. When a call ends `UNAVAILABLE`, the bolt retries it
+twice, waiting 1 and then 2 seconds. If the third attempt also ends `UNAVAILABLE`, the bolt
+fails the tuple: Storm is told the document was not processed, and it does not reach the
+indexer. URLFrontier hands that URL out again 300 seconds after it last did. The delay is
+`topology.message.timeout.secs` in `crawler-conf.yaml`. The default crawl lasts two minutes,
+so it ends before a failed URL is fetched again. In the recorded run all 18 calls were
+answered on the first attempt. An empty body is not sent: `ParseBytes` rejects empty content.
+
 ## What the checker verifies
 
-- Each seeded or discovered URL produces one result, with no RPC or parse errors.
+- Each seeded or discovered URL produces one result, with no RPC errors and, apart from the
+  documents under `/bad/`, no parse errors.
 - Correlation IDs, source URLs, byte sizes and truncation flags match the request.
 - The SHA-256 that ParseBytesBolt computes equals `origin.sha256` in Tika's reply; for the
   PDFs and the CSV file, it also equals the SHA-256 of the file on disk.
@@ -55,14 +68,32 @@ flowchart LR
 - The PDF with attachments and the PDF with an owner password parse successfully.
 - `fixture.csv` has a header line and 11 data rows. Tika counts the header, so `csv:num-rows`
   is the integer 12.
+- `/bad/garbage.pdf`, random bytes served as a PDF, comes back `STATUS_FAILED` with the
+  PDFParser's exception in `errors`.
+- `/bad/truncated.pdf`, the first 40% of `testPDF.pdf`, parses as a PDF with
+  `STATUS_SUCCESS`. The recorded run shows one page and an empty title. The title is stored
+  in the part of the file that was cut off.
+- `/bad/empty` is not sent to Tika.
+- The indexer's output carries `tika.title`, `tika.status` and `tika.pages` for `testPDF.pdf`,
+  and `tika.status` `STATUS_FAILED` with `tika.errors` for the broken PDF. The check's output
+  line also prints how many indexed documents carry `tika.status`. The recorded run has 19:
+  the 18 documents sent to Tika and `/bad/empty`, which the bolt marks `SKIPPED_EMPTY`. The
+  checker prints this number without testing it.
 
 See [`verify.py`](verify.py) for the checks and [`sample-run/`](sample-run/) for a recorded run.
 
 ## What this demo does not show
 
 - `Document` carries no extracted text and no embedded documents. StormCrawler's own
-  `JSoupParserBolt` still extracts the text and links of HTML pages; `ParseBytesBolt` only
-  writes Tika's replies to `out/results.jsonl`.
+  `JSoupParserBolt` still extracts the text and links of HTML pages; `ParseBytesBolt` adds
+  Tika's metadata only.
+- A failed parse returns no `origin.sha256` and no content type, so the checksum check skips
+  failed documents.
+- No reply in the recorded run has `STATUS_PARTIAL`. `/bad/truncated.pdf` comes back
+  `STATUS_SUCCESS`. The web server sends all 13929 bytes of the shortened file, so the
+  `ParseBytes` request has `truncated` false. The crawler sets `truncated` only for `/big`,
+  an HTML page it cuts at `http.content.limit`. `/big` also comes back `STATUS_SUCCESS`.
+  `document.proto` lists `STATUS_PARTIAL` without a comment on when a server returns it.
 - The request carries no content type or charset, so Tika detects both from the bytes. ASCII
   HTML without a declared charset comes back as `text/html; charset=windows-1252`.
 - For the PDF with attachments, `parsers_used` lists the parsers that read the embedded files,
@@ -70,7 +101,7 @@ See [`verify.py`](verify.py) for the checks and [`sample-run/`](sample-run/) for
 
 ## Run it
 
-Requires Java 17+, Maven, Docker and Python 3, on Linux or macOS; on Windows use WSL2. Docker
+Requires Java 17+, Maven, Docker and Python 3.9+, on Linux or macOS; on Windows use WSL2. Docker
 runs URLFrontier, the service that holds the crawl queue. The web server's default host name
 is a nip.io name, which resolves to 127.0.0.1 through public DNS.
 [`sample-run/manifest.txt`](sample-run/manifest.txt) records the system and versions of the
@@ -96,14 +127,8 @@ cd ../tika-demo
 `run.sh` starts Tika, URLFrontier and the web server, crawls for two minutes, then runs the
 checker. `run_seconds` in [`sample-run/manifest.txt`](sample-run/manifest.txt) is the total
 time of the recorded run, without the first Maven and Docker downloads. Results and logs go to `out/`; exit code
-0 means all checks passed. The last lines of the checker's output:
-
-```
-PASS  small pdf metadata: {'content_type': 'application/pdf', 'title': 'ParseBytes fixture'}
-PASS  csv row count typed: {'content_type': 'text/csv; charset=windows-1252; delimiter=comma', 'rows': 12, 'rows_type': 'integers'}
-
-ALL CHECKS PASSED
-```
+0 means all checks passed. [`sample-run/verify.txt`](sample-run/verify.txt) is the checker's
+output for the recorded run.
 
 URLFrontier uses port 7072 and the web server port 8099. Tika uses port 50052, or a free port
 if 50052 is taken. While the demo runs, Tika listens on all interfaces without TLS.
@@ -145,7 +170,8 @@ The `run` workflow, started by hand from the Actions tab, builds Tika from the `
 branch, runs `run.sh` and uploads `out/` as a workflow artifact.
 
 When the `tika-demo` branch changes its protos, copy them into `proto/`, run `gen-stubs.sh` and
-update the commit in [NOTICE](NOTICE).
+update the commit in [NOTICE](NOTICE). `document.proto` imports `google/protobuf/any.proto`,
+which is copied into `proto/` from protobuf-java 3.25.x.
 
 ## License
 
