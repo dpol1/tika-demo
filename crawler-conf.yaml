@@ -24,6 +24,12 @@ config:
   # document is smaller.
   http.content.limit: 3145728
 
+  # The WARC bolt writes the HTTP response headers the fetcher stores.
+  http.store.headers: true
+
+  # Links to other hosts are dropped (src/main/resources/urlfilters.json).
+  urlfilters.config.file: "urlfilters.json"
+
   # Where ParseBytesBolt writes its result lines. run.sh appends parsebytes.target.
   # parsebytes.results: "out/results.jsonl"
 

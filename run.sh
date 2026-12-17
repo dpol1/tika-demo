@@ -11,18 +11,28 @@ TIKA_TARGET="${TIKA_TARGET:-}"
 SC_VERSION="${SC_VERSION:-4.0.0}"
 STORM_VERSION="${STORM_VERSION:-3.2.0}"
 URLFRONTIER_VERSION="${URLFRONTIER_VERSION:-2.6}"
+RUSTFS_VERSION="${RUSTFS_VERSION:-1.0.0}"
 FIXTURE_HOST="${FIXTURE_HOST:-parsebytes.127.0.0.1.nip.io}"
 FIXTURE_BIND="${FIXTURE_BIND:-127.0.0.1}"
 CP_FILE="$TIKA_DIR/tika-grpc/target/cp.txt"
 PORT="${TIKA_PORT:-50052}"
 FRONTIER="tika-demo-frontier-$$"
+STORE="tika-demo-store-$$"
+S3_PORT="${S3_PORT:-9000}"
+# The bucket named in tika/config.template.json.
+BUCKET=crawl
+
+free_port() { python3 -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.getsockname()[1])'; }
+port_free() { python3 -c 'import socket, sys; s = socket.socket(); s.bind(("", int(sys.argv[1]))); s.close()' "$1" 2>/dev/null; }
+# Signed request to the object store: s3 <curl arguments> <path>
+s3() { curl -sS -f --aws-sigv4 "aws:amz:us-east-1:s3" --user "$S3_ACCESS_KEY:$S3_SECRET_KEY" "${@:1:$#-1}" "http://127.0.0.1:$S3_PORT${!#}"; }
 
 dirty() { [ -z "$(git -C "$1" status --porcelain --untracked-files=all 2>/dev/null)" ] || echo "-dirty"; }
 
 cleanup() {
     [ -n "${SERVER_PID:-}" ] && kill "$SERVER_PID" 2>/dev/null || true
     [ -n "${TIKA_PID:-}" ] && kill "$TIKA_PID" 2>/dev/null || true
-    docker rm -f "$FRONTIER" >/dev/null 2>&1 || true
+    docker rm -f "$FRONTIER" "$STORE" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
@@ -47,13 +57,27 @@ rm -rf out && mkdir -p out
 sed "s#parsebytes.127.0.0.1.nip.io#$FIXTURE_HOST#" testserver/seeds.txt > out/seeds.txt
 
 if [ -z "$TIKA_TARGET" ]; then
+    # The object store Tika fetches the crawl's WARC from. Its keys last for this run.
+    port_free "$S3_PORT" || S3_PORT=$(free_port)
+    S3_ACCESS_KEY=$(python3 -c 'import secrets; print(secrets.token_hex(8))')
+    S3_SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+    echo ">>> starting RustFS ${RUSTFS_VERSION} on :$S3_PORT"
+    docker run -d --name "$STORE" -p "127.0.0.1:$S3_PORT:9000" \
+        -e RUSTFS_ADDRESS=0.0.0.0:9000 -e RUSTFS_CONSOLE_ENABLE=false \
+        -e RUSTFS_ACCESS_KEY="$S3_ACCESS_KEY" -e RUSTFS_SECRET_KEY="$S3_SECRET_KEY" \
+        "rustfs/rustfs:${RUSTFS_VERSION}" >/dev/null
+    for _ in $(seq 1 60); do s3 -o /dev/null -X PUT "/$BUCKET" 2>/dev/null && break; sleep 1; done
+    s3 -o /dev/null -I "/$BUCKET" || { echo "RustFS has no bucket $BUCKET"; docker logs "$STORE" 2>&1 | tail -20; exit 2; }
+
     # 50052 is inside the ephemeral port range; move if something already holds it.
-    if ! python3 -c 'import socket, sys; s = socket.socket(); s.bind(("", int(sys.argv[1]))); s.close()' "$PORT" 2>/dev/null; then
-        PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.getsockname()[1])')
+    if ! port_free "$PORT"; then
+        PORT=$(free_port)
         echo ">>> :${TIKA_PORT:-50052} is in use on this host, tika-grpc will listen on :$PORT"
     fi
     sed -e "s#JAVA_PATH#$(python3 -c 'import os, shutil; print(os.path.realpath(shutil.which("java")))')#" \
         -e "s#PLUGIN_ROOTS#$(cd "$TIKA_DIR" && pwd)/tika-grpc/target/plugins#" \
+        -e "s#S3_ENDPOINT#http://127.0.0.1:$S3_PORT#" \
+        -e "s#S3_ACCESS_KEY#$S3_ACCESS_KEY#" -e "s#S3_SECRET_KEY#$S3_SECRET_KEY#" \
         tika/config.template.json > out/tika-config.json
     echo ">>> starting tika-grpc from $TIKA_DIR @ $(git -C "$TIKA_DIR" rev-parse --short HEAD)"
     # cp.txt also lists plugin zips; plugins load from plugin-roots, so the zips are dropped.
@@ -89,6 +113,20 @@ grep -E ">>>|ERROR" out/topology.log | grep -v -E "AsyncLocalizer|ClientCnxn.*(U
 # The indexer's lines: url, then the mapped metadata of that document.
 grep -E $'^(url|title|tika\\.[a-z_]+)\t' out/topology.log > out/index.log || true
 
+if [ -z "$TIKA_TARGET" ]; then
+    # The crawl's WARC goes to the object store; Tika gets its key and sends back one
+    # message per record while it reads the object.
+    WARC=$(find out/warc -name '*.warc.gz' 2>/dev/null | head -1 || true)
+    [ -n "$WARC" ] || { echo "the crawl left no WARC under out/warc"; exit 2; }
+    KEY=$(basename "$WARC")
+    echo ">>> uploading $KEY ($(wc -c < "$WARC") bytes) and parsing it by key"
+    s3 -o /dev/null -T "$WARC" "/$BUCKET/$KEY"
+    mvn -q -Dstormcrawler.version="${SC_VERSION}" -Dstorm.version="${STORM_VERSION}" exec:java \
+        -Dexec.mainClass=e2e.FetchByKey -Dexec.args="localhost:$PORT s3 $KEY out/bykey.jsonl" \
+        > out/bykey.log 2>&1 || { echo "fetch by key failed, see out/bykey.log"; tail -20 out/bykey.log; exit 2; }
+    grep ">>>" out/bykey.log || true
+fi
+
 echo ">>> manifest"
 {
     git rev-parse HEAD >/dev/null 2>&1 && echo "demo_sha=$(git rev-parse HEAD)$(dirty .)"
@@ -117,4 +155,6 @@ for f in sys.argv[1:]:
 } | tee out/manifest.txt
 
 echo ">>> verifying"
-python3 verify.py out/results.jsonl out/access.log out/seeds.txt out/index.log | tee out/verify.txt
+BYKEY=""
+[ -f out/bykey.jsonl ] && BYKEY=out/bykey.jsonl
+python3 verify.py out/results.jsonl out/access.log out/seeds.txt out/index.log $BYKEY | tee out/verify.txt
