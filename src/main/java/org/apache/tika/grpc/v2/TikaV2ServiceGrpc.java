@@ -105,6 +105,37 @@ public final class TikaV2ServiceGrpc {
     return getFetchAndParseBiDirectionalStreamingMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<org.apache.tika.grpc.v2.FetchAndParseStreamRequest,
+      org.apache.tika.grpc.v2.FetchAndParseStreamResponse> getFetchAndParseStreamMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "FetchAndParseStream",
+      requestType = org.apache.tika.grpc.v2.FetchAndParseStreamRequest.class,
+      responseType = org.apache.tika.grpc.v2.FetchAndParseStreamResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.SERVER_STREAMING)
+  public static io.grpc.MethodDescriptor<org.apache.tika.grpc.v2.FetchAndParseStreamRequest,
+      org.apache.tika.grpc.v2.FetchAndParseStreamResponse> getFetchAndParseStreamMethod() {
+    io.grpc.MethodDescriptor<org.apache.tika.grpc.v2.FetchAndParseStreamRequest, org.apache.tika.grpc.v2.FetchAndParseStreamResponse> getFetchAndParseStreamMethod;
+    if ((getFetchAndParseStreamMethod = TikaV2ServiceGrpc.getFetchAndParseStreamMethod) == null) {
+      synchronized (TikaV2ServiceGrpc.class) {
+        if ((getFetchAndParseStreamMethod = TikaV2ServiceGrpc.getFetchAndParseStreamMethod) == null) {
+          TikaV2ServiceGrpc.getFetchAndParseStreamMethod = getFetchAndParseStreamMethod =
+              io.grpc.MethodDescriptor.<org.apache.tika.grpc.v2.FetchAndParseStreamRequest, org.apache.tika.grpc.v2.FetchAndParseStreamResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.SERVER_STREAMING)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "FetchAndParseStream"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  org.apache.tika.grpc.v2.FetchAndParseStreamRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  org.apache.tika.grpc.v2.FetchAndParseStreamResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new TikaV2ServiceMethodDescriptorSupplier("FetchAndParseStream"))
+              .build();
+        }
+      }
+    }
+    return getFetchAndParseStreamMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<org.apache.tika.grpc.v2.ParseBytesRequest,
       org.apache.tika.grpc.v2.ParseBytesResponse> getParseBytesMethod;
 
@@ -134,6 +165,37 @@ public final class TikaV2ServiceGrpc {
       }
     }
     return getParseBytesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<org.apache.tika.grpc.v2.ParseBytesStreamRequest,
+      org.apache.tika.grpc.v2.ParseBytesStreamResponse> getParseBytesStreamMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ParseBytesStream",
+      requestType = org.apache.tika.grpc.v2.ParseBytesStreamRequest.class,
+      responseType = org.apache.tika.grpc.v2.ParseBytesStreamResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.BIDI_STREAMING)
+  public static io.grpc.MethodDescriptor<org.apache.tika.grpc.v2.ParseBytesStreamRequest,
+      org.apache.tika.grpc.v2.ParseBytesStreamResponse> getParseBytesStreamMethod() {
+    io.grpc.MethodDescriptor<org.apache.tika.grpc.v2.ParseBytesStreamRequest, org.apache.tika.grpc.v2.ParseBytesStreamResponse> getParseBytesStreamMethod;
+    if ((getParseBytesStreamMethod = TikaV2ServiceGrpc.getParseBytesStreamMethod) == null) {
+      synchronized (TikaV2ServiceGrpc.class) {
+        if ((getParseBytesStreamMethod = TikaV2ServiceGrpc.getParseBytesStreamMethod) == null) {
+          TikaV2ServiceGrpc.getParseBytesStreamMethod = getParseBytesStreamMethod =
+              io.grpc.MethodDescriptor.<org.apache.tika.grpc.v2.ParseBytesStreamRequest, org.apache.tika.grpc.v2.ParseBytesStreamResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.BIDI_STREAMING)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ParseBytesStream"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  org.apache.tika.grpc.v2.ParseBytesStreamRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  org.apache.tika.grpc.v2.ParseBytesStreamResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new TikaV2ServiceMethodDescriptorSupplier("ParseBytesStream"))
+              .build();
+        }
+      }
+    }
+    return getParseBytesStreamMethod;
   }
 
   /**
@@ -231,6 +293,20 @@ public final class TikaV2ServiceGrpc {
 
     /**
      * <pre>
+     * FetchAndParse that sends each embedded document as soon as the parse finishes it,
+     * then the Document last, with embedded left empty. A WARC's records reach the client
+     * while the rest of the file is still being parsed. Errors are the same as
+     * FetchAndParse's; a call that fails after embedded documents were sent ends with the
+     * error and no Document.
+     * </pre>
+     */
+    default void fetchAndParseStream(org.apache.tika.grpc.v2.FetchAndParseStreamRequest request,
+        io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.FetchAndParseStreamResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getFetchAndParseStreamMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * Parses the bytes sent in the request, without a fetcher, and returns the same
      * Document as FetchAndParse.
      * </pre>
@@ -238,6 +314,21 @@ public final class TikaV2ServiceGrpc {
     default void parseBytes(org.apache.tika.grpc.v2.ParseBytesRequest request,
         io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.ParseBytesResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getParseBytesMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ParseBytes as a stream both ways, so neither the content nor the reply has to fit
+     * one message: send the header, then the content in chunks of any size, then close.
+     * The parse starts with the first chunk and reads the content as it arrives; nothing
+     * is written to disk. The reply is one message for each embedded document, sent as
+     * soon as the parse finishes it, then the Document last, with embedded left empty.
+     * Errors are the same as ParseBytes'.
+     * </pre>
+     */
+    default io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.ParseBytesStreamRequest> parseBytesStream(
+        io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.ParseBytesStreamResponse> responseObserver) {
+      return io.grpc.stub.ServerCalls.asyncUnimplementedStreamingCall(getParseBytesStreamMethod(), responseObserver);
     }
   }
 
@@ -303,6 +394,21 @@ public final class TikaV2ServiceGrpc {
 
     /**
      * <pre>
+     * FetchAndParse that sends each embedded document as soon as the parse finishes it,
+     * then the Document last, with embedded left empty. A WARC's records reach the client
+     * while the rest of the file is still being parsed. Errors are the same as
+     * FetchAndParse's; a call that fails after embedded documents were sent ends with the
+     * error and no Document.
+     * </pre>
+     */
+    public void fetchAndParseStream(org.apache.tika.grpc.v2.FetchAndParseStreamRequest request,
+        io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.FetchAndParseStreamResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncServerStreamingCall(
+          getChannel().newCall(getFetchAndParseStreamMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * Parses the bytes sent in the request, without a fetcher, and returns the same
      * Document as FetchAndParse.
      * </pre>
@@ -311,6 +417,22 @@ public final class TikaV2ServiceGrpc {
         io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.ParseBytesResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getParseBytesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ParseBytes as a stream both ways, so neither the content nor the reply has to fit
+     * one message: send the header, then the content in chunks of any size, then close.
+     * The parse starts with the first chunk and reads the content as it arrives; nothing
+     * is written to disk. The reply is one message for each embedded document, sent as
+     * soon as the parse finishes it, then the Document last, with embedded left empty.
+     * Errors are the same as ParseBytes'.
+     * </pre>
+     */
+    public io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.ParseBytesStreamRequest> parseBytesStream(
+        io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.ParseBytesStreamResponse> responseObserver) {
+      return io.grpc.stub.ClientCalls.asyncBidiStreamingCall(
+          getChannel().newCall(getParseBytesStreamMethod(), getCallOptions()), responseObserver);
     }
   }
 
@@ -366,6 +488,22 @@ public final class TikaV2ServiceGrpc {
 
     /**
      * <pre>
+     * FetchAndParse that sends each embedded document as soon as the parse finishes it,
+     * then the Document last, with embedded left empty. A WARC's records reach the client
+     * while the rest of the file is still being parsed. Errors are the same as
+     * FetchAndParse's; a call that fails after embedded documents were sent ends with the
+     * error and no Document.
+     * </pre>
+     */
+    @io.grpc.ExperimentalApi("https://github.com/grpc/grpc-java/issues/10918")
+    public io.grpc.stub.BlockingClientCall<?, org.apache.tika.grpc.v2.FetchAndParseStreamResponse>
+        fetchAndParseStream(org.apache.tika.grpc.v2.FetchAndParseStreamRequest request) {
+      return io.grpc.stub.ClientCalls.blockingV2ServerStreamingCall(
+          getChannel(), getFetchAndParseStreamMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * Parses the bytes sent in the request, without a fetcher, and returns the same
      * Document as FetchAndParse.
      * </pre>
@@ -373,6 +511,23 @@ public final class TikaV2ServiceGrpc {
     public org.apache.tika.grpc.v2.ParseBytesResponse parseBytes(org.apache.tika.grpc.v2.ParseBytesRequest request) throws io.grpc.StatusException {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getParseBytesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ParseBytes as a stream both ways, so neither the content nor the reply has to fit
+     * one message: send the header, then the content in chunks of any size, then close.
+     * The parse starts with the first chunk and reads the content as it arrives; nothing
+     * is written to disk. The reply is one message for each embedded document, sent as
+     * soon as the parse finishes it, then the Document last, with embedded left empty.
+     * Errors are the same as ParseBytes'.
+     * </pre>
+     */
+    @io.grpc.ExperimentalApi("https://github.com/grpc/grpc-java/issues/10918")
+    public io.grpc.stub.BlockingClientCall<org.apache.tika.grpc.v2.ParseBytesStreamRequest, org.apache.tika.grpc.v2.ParseBytesStreamResponse>
+        parseBytesStream() {
+      return io.grpc.stub.ClientCalls.blockingBidiStreamingCall(
+          getChannel(), getParseBytesStreamMethod(), getCallOptions());
     }
   }
 
@@ -411,6 +566,21 @@ public final class TikaV2ServiceGrpc {
         org.apache.tika.grpc.v2.FetchAndParseServerSideStreamingRequest request) {
       return io.grpc.stub.ClientCalls.blockingServerStreamingCall(
           getChannel(), getFetchAndParseServerSideStreamingMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * FetchAndParse that sends each embedded document as soon as the parse finishes it,
+     * then the Document last, with embedded left empty. A WARC's records reach the client
+     * while the rest of the file is still being parsed. Errors are the same as
+     * FetchAndParse's; a call that fails after embedded documents were sent ends with the
+     * error and no Document.
+     * </pre>
+     */
+    public java.util.Iterator<org.apache.tika.grpc.v2.FetchAndParseStreamResponse> fetchAndParseStream(
+        org.apache.tika.grpc.v2.FetchAndParseStreamRequest request) {
+      return io.grpc.stub.ClientCalls.blockingServerStreamingCall(
+          getChannel(), getFetchAndParseStreamMethod(), getCallOptions(), request);
     }
 
     /**
@@ -467,8 +637,10 @@ public final class TikaV2ServiceGrpc {
 
   private static final int METHODID_FETCH_AND_PARSE = 0;
   private static final int METHODID_FETCH_AND_PARSE_SERVER_SIDE_STREAMING = 1;
-  private static final int METHODID_PARSE_BYTES = 2;
-  private static final int METHODID_FETCH_AND_PARSE_BI_DIRECTIONAL_STREAMING = 3;
+  private static final int METHODID_FETCH_AND_PARSE_STREAM = 2;
+  private static final int METHODID_PARSE_BYTES = 3;
+  private static final int METHODID_FETCH_AND_PARSE_BI_DIRECTIONAL_STREAMING = 4;
+  private static final int METHODID_PARSE_BYTES_STREAM = 5;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -495,6 +667,10 @@ public final class TikaV2ServiceGrpc {
           serviceImpl.fetchAndParseServerSideStreaming((org.apache.tika.grpc.v2.FetchAndParseServerSideStreamingRequest) request,
               (io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.FetchAndParseServerSideStreamingResponse>) responseObserver);
           break;
+        case METHODID_FETCH_AND_PARSE_STREAM:
+          serviceImpl.fetchAndParseStream((org.apache.tika.grpc.v2.FetchAndParseStreamRequest) request,
+              (io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.FetchAndParseStreamResponse>) responseObserver);
+          break;
         case METHODID_PARSE_BYTES:
           serviceImpl.parseBytes((org.apache.tika.grpc.v2.ParseBytesRequest) request,
               (io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.ParseBytesResponse>) responseObserver);
@@ -512,6 +688,9 @@ public final class TikaV2ServiceGrpc {
         case METHODID_FETCH_AND_PARSE_BI_DIRECTIONAL_STREAMING:
           return (io.grpc.stub.StreamObserver<Req>) serviceImpl.fetchAndParseBiDirectionalStreaming(
               (io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.FetchAndParseBiDirectionalStreamingResponse>) responseObserver);
+        case METHODID_PARSE_BYTES_STREAM:
+          return (io.grpc.stub.StreamObserver<Req>) serviceImpl.parseBytesStream(
+              (io.grpc.stub.StreamObserver<org.apache.tika.grpc.v2.ParseBytesStreamResponse>) responseObserver);
         default:
           throw new AssertionError();
       }
@@ -542,12 +721,26 @@ public final class TikaV2ServiceGrpc {
               org.apache.tika.grpc.v2.FetchAndParseBiDirectionalStreamingResponse>(
                 service, METHODID_FETCH_AND_PARSE_BI_DIRECTIONAL_STREAMING)))
         .addMethod(
+          getFetchAndParseStreamMethod(),
+          io.grpc.stub.ServerCalls.asyncServerStreamingCall(
+            new MethodHandlers<
+              org.apache.tika.grpc.v2.FetchAndParseStreamRequest,
+              org.apache.tika.grpc.v2.FetchAndParseStreamResponse>(
+                service, METHODID_FETCH_AND_PARSE_STREAM)))
+        .addMethod(
           getParseBytesMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
               org.apache.tika.grpc.v2.ParseBytesRequest,
               org.apache.tika.grpc.v2.ParseBytesResponse>(
                 service, METHODID_PARSE_BYTES)))
+        .addMethod(
+          getParseBytesStreamMethod(),
+          io.grpc.stub.ServerCalls.asyncBidiStreamingCall(
+            new MethodHandlers<
+              org.apache.tika.grpc.v2.ParseBytesStreamRequest,
+              org.apache.tika.grpc.v2.ParseBytesStreamResponse>(
+                service, METHODID_PARSE_BYTES_STREAM)))
         .build();
   }
 
@@ -599,7 +792,9 @@ public final class TikaV2ServiceGrpc {
               .addMethod(getFetchAndParseMethod())
               .addMethod(getFetchAndParseServerSideStreamingMethod())
               .addMethod(getFetchAndParseBiDirectionalStreamingMethod())
+              .addMethod(getFetchAndParseStreamMethod())
               .addMethod(getParseBytesMethod())
+              .addMethod(getParseBytesStreamMethod())
               .build();
         }
       }

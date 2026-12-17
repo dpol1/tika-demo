@@ -21,17 +21,42 @@ public interface SourceOriginOrBuilder extends
       getFilenameBytes();
 
   /**
-   * <code>int64 byte_size = 2;</code>
+   * <pre>
+   * Unset when the size is not known; 0 is an empty source.
+   * </pre>
+   *
+   * <code>optional int64 byte_size = 2;</code>
+   * @return Whether the byteSize field is set.
+   */
+  boolean hasByteSize();
+  /**
+   * <pre>
+   * Unset when the size is not known; 0 is an empty source.
+   * </pre>
+   *
+   * <code>optional int64 byte_size = 2;</code>
    * @return The byteSize.
    */
   long getByteSize();
 
   /**
+   * <pre>
+   * The parser that parsed the document: the last tk:parsed-by entry, so a
+   * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+   * has the full list.
+   * </pre>
+   *
    * <code>string parser = 3;</code>
    * @return The parser.
    */
   java.lang.String getParser();
   /**
+   * <pre>
+   * The parser that parsed the document: the last tk:parsed-by entry, so a
+   * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+   * has the full list.
+   * </pre>
+   *
    * <code>string parser = 3;</code>
    * @return The bytes for parser.
    */
@@ -41,8 +66,10 @@ public interface SourceOriginOrBuilder extends
   /**
    * <pre>
    * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-   * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-   * digester configured. Downstream consumers use it to tie derived artifacts
+   * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+   * the pipeline has no digester configured or the parse failed before digesting.
+   * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+   * this is always set. Downstream consumers use it to tie derived artifacts
    * (annotations, index entries) back to the exact bytes that were parsed.
    * </pre>
    *
@@ -53,8 +80,10 @@ public interface SourceOriginOrBuilder extends
   /**
    * <pre>
    * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-   * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-   * digester configured. Downstream consumers use it to tie derived artifacts
+   * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+   * the pipeline has no digester configured or the parse failed before digesting.
+   * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+   * this is always set. Downstream consumers use it to tie derived artifacts
    * (annotations, index entries) back to the exact bytes that were parsed.
    * </pre>
    *
