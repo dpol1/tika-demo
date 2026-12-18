@@ -1,15 +1,15 @@
-demo_sha=d5d077d9794cc22af523e1d6224dc583d9cc1107
-tika_server_sha=1b8355582828fd53e622923c2350da27761513d5
+demo_sha=11c124ef94aa450b7caa962dfbfb67513736e815
+tika_server_sha=bab804e254f1a0e6506b9f81cf574ef05c7b9445
 tika_server_uncommitted_patch_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 tika_port=50052
-tika_version_reported=Apache Tika 4.2.1-SNAPSHOT
+tika_version_reported=Apache Tika 4.4.0-SNAPSHOT
 stormcrawler_version=4.0.0
 storm_version=3.2.0
 urlfrontier_version=2.6
 fixture_host=parsebytes.127.0.0.1.nip.io fixture_bind=127.0.0.1
-sha256 fdbf77b5ca8527513ac6a87a2e3e188026551c0fe4b8b49d579aec800f6683b4  proto/org/apache/tika/grpc/v2/document.proto
-sha256 5698fbe6957c68c60d284f989c0fe73c57d2816e8839150902b5a302181ac2f0  proto/org/apache/tika/grpc/v2/tika_v2.proto
-sha256 9acaf740f0a0e52abfc0e6b5721ba6d20d03550d2385a9282eae96f862fbb017  tika/config.template.json
+sha256 053faca6279fd3f823f6799feeb27bbdd5892747ced6f90dcd4881af7957a811  proto/org/apache/tika/grpc/v2/document.proto
+sha256 8cf6e38e22706ab3c636eb864dc4ed914b02e03c28a604d3696f6f30943d5ff5  proto/org/apache/tika/grpc/v2/tika_v2.proto
+sha256 dbfb92ac6bab526e03a87f8a7408f1ebd19c9cf2139db75fbcb4930a67d1d68f  tika/config.template.json
 sha256 811a94456c7c7386d266c1932c702fc5ed4de73b537678cf4bf2e406fd14dc6b  testserver/server.py
 sha256 e3dab9aca375c152075cfc3ce764f60ec74823a51d8bf7cf134f515d0365851d  testserver/fixture.pdf
 sha256 08c2c5e4a7ecae664628b257e8417ff87a5a329effafa0d3f56ecc105ab4d0d9  testserver/fixture.csv
@@ -17,10 +17,10 @@ sha256 9396d203b78cc367d8879c867f45de0f8ea16e15ecd5831e570240aba081083e  testser
 sha256 8035bc3f748d8b97b8a9978bd812197bf40cf2b294a7e9b30e39d7167ddc720e  testserver/docs/testPDF.pdf
 sha256 ff4f3a11b2ae08e8a38cd026317a4aac84cd489ebc5a4015f51503c99711f729  testserver/docs/testPDF_protected.pdf
 sha256 218dbab6ac58bf26358cb8c38d8d247af597954692311c3dfc1836b152827f43  testserver/seeds.txt
-java=openjdk version "25.0.5" 2026-10-20
+java=openjdk version "25.0.5.1" 2026-11-17
 maven=Apache Maven 3.9.11 (Red Hat 3.9.11-16)
-docker=29.10.0
+docker=29.10.1
 python=Python 3.14.8
 os=Linux x86_64
-date=2026-12-02T15:53:38Z
-run_seconds=135
+date=2026-12-18T09:09:48Z
+run_seconds=152
