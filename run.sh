@@ -156,5 +156,5 @@ for f in sys.argv[1:]:
 
 echo ">>> verifying"
 BYKEY=""
-[ -f out/bykey.jsonl ] && BYKEY=out/bykey.jsonl
+[ -n "$TIKA_TARGET" ] || BYKEY=out/bykey.jsonl
 python3 verify.py out/results.jsonl out/access.log out/seeds.txt out/index.log $BYKEY | tee out/verify.txt

@@ -98,12 +98,10 @@ check("byte size echoed", bool(docs) and not bad,
       bad or f"{len(docs)}/{len(docs)} origin.byte_size == bytes sent")
 
 # Both sides hashed the bytes independently; an empty hash on the server side does not count.
-# A failed parse returns no digest, so failed documents are left out.
-hashed = [r for r in docs if r.get("status") != "STATUS_FAILED"]
-bad = [(path_of(r["url"]), r["client_sha256"][:12], r["origin_sha256"][:12]) for r in hashed
+bad = [(path_of(r["url"]), r["client_sha256"][:12], r["origin_sha256"][:12]) for r in docs
        if not (r["origin_sha256"] and r["origin_sha256"] == r["client_sha256"])]
-check("same sha256", bool(hashed) and not bad,
-      bad or f"{len(hashed)}/{len(hashed)} sha256 equal, non-empty")
+check("same sha256", bool(docs) and not bad,
+      bad or f"{len(docs)}/{len(docs)} sha256 equal, non-empty")
 
 gets = Counter()
 try:
@@ -273,15 +271,25 @@ if BYKEY:
     check("by key: same bytes as ParseBytes", bool(sent) and not differ,
           differ or f"{len(sent)}/{len(sent)} records carry the sha256 the bolt computed")
 
+    # The empty body is the only record Tika reports as incomplete.
+    not_clean = sorted((path_of(p["extra"].get("warc:WARC-Target-URI") or p["path"]), p.get("status"))
+                       for p in embedded if p.get("status") != "STATUS_SUCCESS")
+    check("by key: records parsed", bool(embedded) and not_clean == [("/bad/empty", "STATUS_PARTIAL")],
+          f"{len(embedded) - len(not_clean)}/{len(embedded)} STATUS_SUCCESS, others: {not_clean}")
+
     parent = next((p for url, p in records.items()
                    if url and path_of(url) == "/docs/testPDF_childAttachments.pdf"), None)
     attachments = [p for p in embedded if parent and p["path"].startswith(parent["path"] + "/")]
+    # The stream ends with one Document that repeats none of the embedded documents.
+    documents = [p for p in parts if p["part"] == "document"]
     last = parts[-1] if parts else {}
     check(
         "by key: attachments and final document",
-        len(attachments) == 2 and last.get("part") == "document" and last.get("status") == "STATUS_SUCCESS",
-        f"{len(attachments)} documents inside testPDF_childAttachments.pdf; "
-        f"last message: {last.get('part')} {last.get('status')}",
+        len(attachments) == 2 and len(documents) == 1 and last.get("part") == "document"
+        and last.get("status") == "STATUS_SUCCESS" and last.get("embedded_in_document") == 0,
+        f"{len(attachments)} documents inside testPDF_childAttachments.pdf; {len(documents)} final document, "
+        f"last message: {last.get('part')} {last.get('status')}, "
+        f"{last.get('embedded_in_document')} embedded documents repeated in it",
     )
 
 print()
