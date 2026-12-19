@@ -20,7 +20,7 @@ private static final long serialVersionUID = 0L;
     id_ = "";
     contentType_ = "";
     extra_ = java.util.Collections.emptyList();
-    extensions_ = java.util.Collections.emptyList();
+    embedded_ = java.util.Collections.emptyList();
   }
 
   @java.lang.Override
@@ -52,7 +52,7 @@ private static final long serialVersionUID = 0L;
    * envelope
    * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
    * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-   * origin.sha256, which is set when a digester is configured.
+   * origin.sha256, which is set when a digester is configured (always on ParseBytes).
    * </pre>
    *
    * <code>string id = 1;</code>
@@ -76,7 +76,7 @@ private static final long serialVersionUID = 0L;
    * envelope
    * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
    * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-   * origin.sha256, which is set when a digester is configured.
+   * origin.sha256, which is set when a digester is configured (always on ParseBytes).
    * </pre>
    *
    * <code>string id = 1;</code>
@@ -102,7 +102,9 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object contentType_ = "";
   /**
    * <pre>
-   * Tika-detected MIME type
+   * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+   * server fills it from the bytes and resource name: magic bytes, plus a look inside
+   * gzip (a gzipped WARC is application/warc+gz), but no container detection.
    * </pre>
    *
    * <code>string content_type = 2;</code>
@@ -123,7 +125,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Tika-detected MIME type
+   * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+   * server fills it from the bytes and resource name: magic bytes, plus a look inside
+   * gzip (a gzipped WARC is application/warc+gz), but no container detection.
    * </pre>
    *
    * <code>string content_type = 2;</code>
@@ -321,75 +325,75 @@ private static final long serialVersionUID = 0L;
     return extra_.get(index);
   }
 
-  public static final int EXTENSIONS_FIELD_NUMBER = 40;
+  public static final int EMBEDDED_FIELD_NUMBER = 30;
   @SuppressWarnings("serial")
-  private java.util.List<org.apache.tika.grpc.v2.ExtensionResult> extensions_;
+  private java.util.List<org.apache.tika.grpc.v2.EmbeddedDocument> embedded_;
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
   @java.lang.Override
-  public java.util.List<org.apache.tika.grpc.v2.ExtensionResult> getExtensionsList() {
-    return extensions_;
+  public java.util.List<org.apache.tika.grpc.v2.EmbeddedDocument> getEmbeddedList() {
+    return embedded_;
   }
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
   @java.lang.Override
-  public java.util.List<? extends org.apache.tika.grpc.v2.ExtensionResultOrBuilder> 
-      getExtensionsOrBuilderList() {
-    return extensions_;
+  public java.util.List<? extends org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder> 
+      getEmbeddedOrBuilderList() {
+    return embedded_;
   }
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
   @java.lang.Override
-  public int getExtensionsCount() {
-    return extensions_.size();
+  public int getEmbeddedCount() {
+    return embedded_.size();
   }
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
   @java.lang.Override
-  public org.apache.tika.grpc.v2.ExtensionResult getExtensions(int index) {
-    return extensions_.get(index);
+  public org.apache.tika.grpc.v2.EmbeddedDocument getEmbedded(int index) {
+    return embedded_.get(index);
   }
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
   @java.lang.Override
-  public org.apache.tika.grpc.v2.ExtensionResultOrBuilder getExtensionsOrBuilder(
+  public org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder getEmbeddedOrBuilder(
       int index) {
-    return extensions_.get(index);
+    return embedded_.get(index);
   }
 
   private byte memoizedIsInitialized = -1;
@@ -427,8 +431,8 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < extra_.size(); i++) {
       output.writeMessage(21, extra_.get(i));
     }
-    for (int i = 0; i < extensions_.size(); i++) {
-      output.writeMessage(40, extensions_.get(i));
+    for (int i = 0; i < embedded_.size(); i++) {
+      output.writeMessage(30, embedded_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -465,9 +469,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(21, extra_.get(i));
     }
-    for (int i = 0; i < extensions_.size(); i++) {
+    for (int i = 0; i < embedded_.size(); i++) {
       size += com.google.protobuf.CodedOutputStream
-        .computeMessageSize(40, extensions_.get(i));
+        .computeMessageSize(30, embedded_.get(i));
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -510,8 +514,8 @@ private static final long serialVersionUID = 0L;
     }
     if (!getExtraList()
         .equals(other.getExtraList())) return false;
-    if (!getExtensionsList()
-        .equals(other.getExtensionsList())) return false;
+    if (!getEmbeddedList()
+        .equals(other.getEmbeddedList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -547,9 +551,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + EXTRA_FIELD_NUMBER;
       hash = (53 * hash) + getExtraList().hashCode();
     }
-    if (getExtensionsCount() > 0) {
-      hash = (37 * hash) + EXTENSIONS_FIELD_NUMBER;
-      hash = (53 * hash) + getExtensionsList().hashCode();
+    if (getEmbeddedCount() > 0) {
+      hash = (37 * hash) + EMBEDDED_FIELD_NUMBER;
+      hash = (53 * hash) + getEmbeddedList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -686,7 +690,7 @@ private static final long serialVersionUID = 0L;
         getOriginFieldBuilder();
         getMetadataFieldBuilder();
         getExtraFieldBuilder();
-        getExtensionsFieldBuilder();
+        getEmbeddedFieldBuilder();
       }
     }
     @java.lang.Override
@@ -722,11 +726,11 @@ private static final long serialVersionUID = 0L;
         extraBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000040);
-      if (extensionsBuilder_ == null) {
-        extensions_ = java.util.Collections.emptyList();
+      if (embeddedBuilder_ == null) {
+        embedded_ = java.util.Collections.emptyList();
       } else {
-        extensions_ = null;
-        extensionsBuilder_.clear();
+        embedded_ = null;
+        embeddedBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000080);
       return this;
@@ -771,14 +775,14 @@ private static final long serialVersionUID = 0L;
       } else {
         result.extra_ = extraBuilder_.build();
       }
-      if (extensionsBuilder_ == null) {
+      if (embeddedBuilder_ == null) {
         if (((bitField0_ & 0x00000080) != 0)) {
-          extensions_ = java.util.Collections.unmodifiableList(extensions_);
+          embedded_ = java.util.Collections.unmodifiableList(embedded_);
           bitField0_ = (bitField0_ & ~0x00000080);
         }
-        result.extensions_ = extensions_;
+        result.embedded_ = embedded_;
       } else {
-        result.extensions_ = extensionsBuilder_.build();
+        result.embedded_ = embeddedBuilder_.build();
       }
     }
 
@@ -910,29 +914,29 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
-      if (extensionsBuilder_ == null) {
-        if (!other.extensions_.isEmpty()) {
-          if (extensions_.isEmpty()) {
-            extensions_ = other.extensions_;
+      if (embeddedBuilder_ == null) {
+        if (!other.embedded_.isEmpty()) {
+          if (embedded_.isEmpty()) {
+            embedded_ = other.embedded_;
             bitField0_ = (bitField0_ & ~0x00000080);
           } else {
-            ensureExtensionsIsMutable();
-            extensions_.addAll(other.extensions_);
+            ensureEmbeddedIsMutable();
+            embedded_.addAll(other.embedded_);
           }
           onChanged();
         }
       } else {
-        if (!other.extensions_.isEmpty()) {
-          if (extensionsBuilder_.isEmpty()) {
-            extensionsBuilder_.dispose();
-            extensionsBuilder_ = null;
-            extensions_ = other.extensions_;
+        if (!other.embedded_.isEmpty()) {
+          if (embeddedBuilder_.isEmpty()) {
+            embeddedBuilder_.dispose();
+            embeddedBuilder_ = null;
+            embedded_ = other.embedded_;
             bitField0_ = (bitField0_ & ~0x00000080);
-            extensionsBuilder_ = 
+            embeddedBuilder_ = 
               com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
-                 getExtensionsFieldBuilder() : null;
+                 getEmbeddedFieldBuilder() : null;
           } else {
-            extensionsBuilder_.addAllMessages(other.extensions_);
+            embeddedBuilder_.addAllMessages(other.embedded_);
           }
         }
       }
@@ -1013,19 +1017,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 170
-            case 322: {
-              org.apache.tika.grpc.v2.ExtensionResult m =
+            case 242: {
+              org.apache.tika.grpc.v2.EmbeddedDocument m =
                   input.readMessage(
-                      org.apache.tika.grpc.v2.ExtensionResult.parser(),
+                      org.apache.tika.grpc.v2.EmbeddedDocument.parser(),
                       extensionRegistry);
-              if (extensionsBuilder_ == null) {
-                ensureExtensionsIsMutable();
-                extensions_.add(m);
+              if (embeddedBuilder_ == null) {
+                ensureEmbeddedIsMutable();
+                embedded_.add(m);
               } else {
-                extensionsBuilder_.addMessage(m);
+                embeddedBuilder_.addMessage(m);
               }
               break;
-            } // case 322
+            } // case 242
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1049,7 +1053,7 @@ private static final long serialVersionUID = 0L;
      * envelope
      * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
      * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-     * origin.sha256, which is set when a digester is configured.
+     * origin.sha256, which is set when a digester is configured (always on ParseBytes).
      * </pre>
      *
      * <code>string id = 1;</code>
@@ -1072,7 +1076,7 @@ private static final long serialVersionUID = 0L;
      * envelope
      * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
      * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-     * origin.sha256, which is set when a digester is configured.
+     * origin.sha256, which is set when a digester is configured (always on ParseBytes).
      * </pre>
      *
      * <code>string id = 1;</code>
@@ -1096,7 +1100,7 @@ private static final long serialVersionUID = 0L;
      * envelope
      * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
      * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-     * origin.sha256, which is set when a digester is configured.
+     * origin.sha256, which is set when a digester is configured (always on ParseBytes).
      * </pre>
      *
      * <code>string id = 1;</code>
@@ -1116,7 +1120,7 @@ private static final long serialVersionUID = 0L;
      * envelope
      * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
      * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-     * origin.sha256, which is set when a digester is configured.
+     * origin.sha256, which is set when a digester is configured (always on ParseBytes).
      * </pre>
      *
      * <code>string id = 1;</code>
@@ -1133,7 +1137,7 @@ private static final long serialVersionUID = 0L;
      * envelope
      * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
      * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-     * origin.sha256, which is set when a digester is configured.
+     * origin.sha256, which is set when a digester is configured (always on ParseBytes).
      * </pre>
      *
      * <code>string id = 1;</code>
@@ -1153,7 +1157,9 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object contentType_ = "";
     /**
      * <pre>
-     * Tika-detected MIME type
+     * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+     * server fills it from the bytes and resource name: magic bytes, plus a look inside
+     * gzip (a gzipped WARC is application/warc+gz), but no container detection.
      * </pre>
      *
      * <code>string content_type = 2;</code>
@@ -1173,7 +1179,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Tika-detected MIME type
+     * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+     * server fills it from the bytes and resource name: magic bytes, plus a look inside
+     * gzip (a gzipped WARC is application/warc+gz), but no container detection.
      * </pre>
      *
      * <code>string content_type = 2;</code>
@@ -1194,7 +1202,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Tika-detected MIME type
+     * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+     * server fills it from the bytes and resource name: magic bytes, plus a look inside
+     * gzip (a gzipped WARC is application/warc+gz), but no container detection.
      * </pre>
      *
      * <code>string content_type = 2;</code>
@@ -1211,7 +1221,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Tika-detected MIME type
+     * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+     * server fills it from the bytes and resource name: magic bytes, plus a look inside
+     * gzip (a gzipped WARC is application/warc+gz), but no container detection.
      * </pre>
      *
      * <code>string content_type = 2;</code>
@@ -1225,7 +1237,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Tika-detected MIME type
+     * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+     * server fills it from the bytes and resource name: magic bytes, plus a look inside
+     * gzip (a gzipped WARC is application/warc+gz), but no container detection.
      * </pre>
      *
      * <code>string content_type = 2;</code>
@@ -2074,352 +2088,352 @@ private static final long serialVersionUID = 0L;
       return extraBuilder_;
     }
 
-    private java.util.List<org.apache.tika.grpc.v2.ExtensionResult> extensions_ =
+    private java.util.List<org.apache.tika.grpc.v2.EmbeddedDocument> embedded_ =
       java.util.Collections.emptyList();
-    private void ensureExtensionsIsMutable() {
+    private void ensureEmbeddedIsMutable() {
       if (!((bitField0_ & 0x00000080) != 0)) {
-        extensions_ = new java.util.ArrayList<org.apache.tika.grpc.v2.ExtensionResult>(extensions_);
+        embedded_ = new java.util.ArrayList<org.apache.tika.grpc.v2.EmbeddedDocument>(embedded_);
         bitField0_ |= 0x00000080;
        }
     }
 
     private com.google.protobuf.RepeatedFieldBuilderV3<
-        org.apache.tika.grpc.v2.ExtensionResult, org.apache.tika.grpc.v2.ExtensionResult.Builder, org.apache.tika.grpc.v2.ExtensionResultOrBuilder> extensionsBuilder_;
+        org.apache.tika.grpc.v2.EmbeddedDocument, org.apache.tika.grpc.v2.EmbeddedDocument.Builder, org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder> embeddedBuilder_;
 
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public java.util.List<org.apache.tika.grpc.v2.ExtensionResult> getExtensionsList() {
-      if (extensionsBuilder_ == null) {
-        return java.util.Collections.unmodifiableList(extensions_);
+    public java.util.List<org.apache.tika.grpc.v2.EmbeddedDocument> getEmbeddedList() {
+      if (embeddedBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(embedded_);
       } else {
-        return extensionsBuilder_.getMessageList();
+        return embeddedBuilder_.getMessageList();
       }
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public int getExtensionsCount() {
-      if (extensionsBuilder_ == null) {
-        return extensions_.size();
+    public int getEmbeddedCount() {
+      if (embeddedBuilder_ == null) {
+        return embedded_.size();
       } else {
-        return extensionsBuilder_.getCount();
+        return embeddedBuilder_.getCount();
       }
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public org.apache.tika.grpc.v2.ExtensionResult getExtensions(int index) {
-      if (extensionsBuilder_ == null) {
-        return extensions_.get(index);
+    public org.apache.tika.grpc.v2.EmbeddedDocument getEmbedded(int index) {
+      if (embeddedBuilder_ == null) {
+        return embedded_.get(index);
       } else {
-        return extensionsBuilder_.getMessage(index);
+        return embeddedBuilder_.getMessage(index);
       }
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder setExtensions(
-        int index, org.apache.tika.grpc.v2.ExtensionResult value) {
-      if (extensionsBuilder_ == null) {
+    public Builder setEmbedded(
+        int index, org.apache.tika.grpc.v2.EmbeddedDocument value) {
+      if (embeddedBuilder_ == null) {
         if (value == null) {
           throw new NullPointerException();
         }
-        ensureExtensionsIsMutable();
-        extensions_.set(index, value);
+        ensureEmbeddedIsMutable();
+        embedded_.set(index, value);
         onChanged();
       } else {
-        extensionsBuilder_.setMessage(index, value);
+        embeddedBuilder_.setMessage(index, value);
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder setExtensions(
-        int index, org.apache.tika.grpc.v2.ExtensionResult.Builder builderForValue) {
-      if (extensionsBuilder_ == null) {
-        ensureExtensionsIsMutable();
-        extensions_.set(index, builderForValue.build());
+    public Builder setEmbedded(
+        int index, org.apache.tika.grpc.v2.EmbeddedDocument.Builder builderForValue) {
+      if (embeddedBuilder_ == null) {
+        ensureEmbeddedIsMutable();
+        embedded_.set(index, builderForValue.build());
         onChanged();
       } else {
-        extensionsBuilder_.setMessage(index, builderForValue.build());
+        embeddedBuilder_.setMessage(index, builderForValue.build());
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder addExtensions(org.apache.tika.grpc.v2.ExtensionResult value) {
-      if (extensionsBuilder_ == null) {
+    public Builder addEmbedded(org.apache.tika.grpc.v2.EmbeddedDocument value) {
+      if (embeddedBuilder_ == null) {
         if (value == null) {
           throw new NullPointerException();
         }
-        ensureExtensionsIsMutable();
-        extensions_.add(value);
+        ensureEmbeddedIsMutable();
+        embedded_.add(value);
         onChanged();
       } else {
-        extensionsBuilder_.addMessage(value);
+        embeddedBuilder_.addMessage(value);
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder addExtensions(
-        int index, org.apache.tika.grpc.v2.ExtensionResult value) {
-      if (extensionsBuilder_ == null) {
+    public Builder addEmbedded(
+        int index, org.apache.tika.grpc.v2.EmbeddedDocument value) {
+      if (embeddedBuilder_ == null) {
         if (value == null) {
           throw new NullPointerException();
         }
-        ensureExtensionsIsMutable();
-        extensions_.add(index, value);
+        ensureEmbeddedIsMutable();
+        embedded_.add(index, value);
         onChanged();
       } else {
-        extensionsBuilder_.addMessage(index, value);
+        embeddedBuilder_.addMessage(index, value);
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder addExtensions(
-        org.apache.tika.grpc.v2.ExtensionResult.Builder builderForValue) {
-      if (extensionsBuilder_ == null) {
-        ensureExtensionsIsMutable();
-        extensions_.add(builderForValue.build());
+    public Builder addEmbedded(
+        org.apache.tika.grpc.v2.EmbeddedDocument.Builder builderForValue) {
+      if (embeddedBuilder_ == null) {
+        ensureEmbeddedIsMutable();
+        embedded_.add(builderForValue.build());
         onChanged();
       } else {
-        extensionsBuilder_.addMessage(builderForValue.build());
+        embeddedBuilder_.addMessage(builderForValue.build());
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder addExtensions(
-        int index, org.apache.tika.grpc.v2.ExtensionResult.Builder builderForValue) {
-      if (extensionsBuilder_ == null) {
-        ensureExtensionsIsMutable();
-        extensions_.add(index, builderForValue.build());
+    public Builder addEmbedded(
+        int index, org.apache.tika.grpc.v2.EmbeddedDocument.Builder builderForValue) {
+      if (embeddedBuilder_ == null) {
+        ensureEmbeddedIsMutable();
+        embedded_.add(index, builderForValue.build());
         onChanged();
       } else {
-        extensionsBuilder_.addMessage(index, builderForValue.build());
+        embeddedBuilder_.addMessage(index, builderForValue.build());
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder addAllExtensions(
-        java.lang.Iterable<? extends org.apache.tika.grpc.v2.ExtensionResult> values) {
-      if (extensionsBuilder_ == null) {
-        ensureExtensionsIsMutable();
+    public Builder addAllEmbedded(
+        java.lang.Iterable<? extends org.apache.tika.grpc.v2.EmbeddedDocument> values) {
+      if (embeddedBuilder_ == null) {
+        ensureEmbeddedIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, extensions_);
+            values, embedded_);
         onChanged();
       } else {
-        extensionsBuilder_.addAllMessages(values);
+        embeddedBuilder_.addAllMessages(values);
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder clearExtensions() {
-      if (extensionsBuilder_ == null) {
-        extensions_ = java.util.Collections.emptyList();
+    public Builder clearEmbedded() {
+      if (embeddedBuilder_ == null) {
+        embedded_ = java.util.Collections.emptyList();
         bitField0_ = (bitField0_ & ~0x00000080);
         onChanged();
       } else {
-        extensionsBuilder_.clear();
+        embeddedBuilder_.clear();
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public Builder removeExtensions(int index) {
-      if (extensionsBuilder_ == null) {
-        ensureExtensionsIsMutable();
-        extensions_.remove(index);
+    public Builder removeEmbedded(int index) {
+      if (embeddedBuilder_ == null) {
+        ensureEmbeddedIsMutable();
+        embedded_.remove(index);
         onChanged();
       } else {
-        extensionsBuilder_.remove(index);
+        embeddedBuilder_.remove(index);
       }
       return this;
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public org.apache.tika.grpc.v2.ExtensionResult.Builder getExtensionsBuilder(
+    public org.apache.tika.grpc.v2.EmbeddedDocument.Builder getEmbeddedBuilder(
         int index) {
-      return getExtensionsFieldBuilder().getBuilder(index);
+      return getEmbeddedFieldBuilder().getBuilder(index);
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public org.apache.tika.grpc.v2.ExtensionResultOrBuilder getExtensionsOrBuilder(
+    public org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder getEmbeddedOrBuilder(
         int index) {
-      if (extensionsBuilder_ == null) {
-        return extensions_.get(index);  } else {
-        return extensionsBuilder_.getMessageOrBuilder(index);
+      if (embeddedBuilder_ == null) {
+        return embedded_.get(index);  } else {
+        return embeddedBuilder_.getMessageOrBuilder(index);
       }
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public java.util.List<? extends org.apache.tika.grpc.v2.ExtensionResultOrBuilder> 
-         getExtensionsOrBuilderList() {
-      if (extensionsBuilder_ != null) {
-        return extensionsBuilder_.getMessageOrBuilderList();
+    public java.util.List<? extends org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder> 
+         getEmbeddedOrBuilderList() {
+      if (embeddedBuilder_ != null) {
+        return embeddedBuilder_.getMessageOrBuilderList();
       } else {
-        return java.util.Collections.unmodifiableList(extensions_);
+        return java.util.Collections.unmodifiableList(embedded_);
       }
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public org.apache.tika.grpc.v2.ExtensionResult.Builder addExtensionsBuilder() {
-      return getExtensionsFieldBuilder().addBuilder(
-          org.apache.tika.grpc.v2.ExtensionResult.getDefaultInstance());
+    public org.apache.tika.grpc.v2.EmbeddedDocument.Builder addEmbeddedBuilder() {
+      return getEmbeddedFieldBuilder().addBuilder(
+          org.apache.tika.grpc.v2.EmbeddedDocument.getDefaultInstance());
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public org.apache.tika.grpc.v2.ExtensionResult.Builder addExtensionsBuilder(
+    public org.apache.tika.grpc.v2.EmbeddedDocument.Builder addEmbeddedBuilder(
         int index) {
-      return getExtensionsFieldBuilder().addBuilder(
-          index, org.apache.tika.grpc.v2.ExtensionResult.getDefaultInstance());
+      return getEmbeddedFieldBuilder().addBuilder(
+          index, org.apache.tika.grpc.v2.EmbeddedDocument.getDefaultInstance());
     }
     /**
      * <pre>
-     * Results that external parsers attached to this document (TIKA-4771). Tika's own
-     * parse never sets them: a composer appends them after calling Tika and the external
-     * parsers with the same bytes. One entry per contribution slot.
+     * The documents found inside this one, in the order Tika's recursive parse lists
+     * them: a WARC's records, an archive's entries, an email's attachments, and the
+     * documents inside those. Flat: nesting is in each one's path.
      * </pre>
      *
-     * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+     * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
      */
-    public java.util.List<org.apache.tika.grpc.v2.ExtensionResult.Builder> 
-         getExtensionsBuilderList() {
-      return getExtensionsFieldBuilder().getBuilderList();
+    public java.util.List<org.apache.tika.grpc.v2.EmbeddedDocument.Builder> 
+         getEmbeddedBuilderList() {
+      return getEmbeddedFieldBuilder().getBuilderList();
     }
     private com.google.protobuf.RepeatedFieldBuilderV3<
-        org.apache.tika.grpc.v2.ExtensionResult, org.apache.tika.grpc.v2.ExtensionResult.Builder, org.apache.tika.grpc.v2.ExtensionResultOrBuilder> 
-        getExtensionsFieldBuilder() {
-      if (extensionsBuilder_ == null) {
-        extensionsBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
-            org.apache.tika.grpc.v2.ExtensionResult, org.apache.tika.grpc.v2.ExtensionResult.Builder, org.apache.tika.grpc.v2.ExtensionResultOrBuilder>(
-                extensions_,
+        org.apache.tika.grpc.v2.EmbeddedDocument, org.apache.tika.grpc.v2.EmbeddedDocument.Builder, org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder> 
+        getEmbeddedFieldBuilder() {
+      if (embeddedBuilder_ == null) {
+        embeddedBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+            org.apache.tika.grpc.v2.EmbeddedDocument, org.apache.tika.grpc.v2.EmbeddedDocument.Builder, org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder>(
+                embedded_,
                 ((bitField0_ & 0x00000080) != 0),
                 getParentForChildren(),
                 isClean());
-        extensions_ = null;
+        embedded_ = null;
       }
-      return extensionsBuilder_;
+      return embeddedBuilder_;
     }
     @java.lang.Override
     public final Builder setUnknownFields(

@@ -46,6 +46,16 @@ public final class TikaV2Proto {
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_org_apache_tika_grpc_v2_FetchAndParseBiDirectionalStreamingResponse_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_org_apache_tika_grpc_v2_ParseBytesRequest_descriptor;
   static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
@@ -55,6 +65,21 @@ public final class TikaV2Proto {
   static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_org_apache_tika_grpc_v2_ParseBytesResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_apache_tika_grpc_v2_ParseBytesStreamRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_org_apache_tika_grpc_v2_ParseBytesStreamRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_apache_tika_grpc_v2_ParseBytesHeader_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_org_apache_tika_grpc_v2_ParseBytesHeader_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_apache_tika_grpc_v2_ParseBytesStreamResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_org_apache_tika_grpc_v2_ParseBytesStreamResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -87,30 +112,57 @@ public final class TikaV2Proto {
       "id\"u\n+FetchAndParseBiDirectionalStreamin" +
       "gResponse\022\021\n\tfetch_key\030\001 \001(\t\0223\n\010document" +
       "\030\002 \001(\0132!.org.apache.tika.grpc.v2.Documen" +
-      "t\"\277\001\n\021ParseBytesRequest\022\026\n\016correlation_i" +
-      "d\030\001 \001(\t\022\017\n\007content\030\002 \001(\014\022\025\n\rresource_nam" +
-      "e\030\003 \001(\t\022\022\n\nsource_uri\030\004 \001(\t\022\025\n\reffective" +
-      "_uri\030\005 \001(\t\022\020\n\010base_uri\030\006 \001(\t\022\021\n\ttruncate" +
-      "d\030\007 \001(\010\022\032\n\022parse_context_json\030\010 \001(\t\"a\n\022P" +
-      "arseBytesResponse\022\026\n\016correlation_id\030\001 \001(" +
-      "\t\0223\n\010document\030\002 \001(\0132!.org.apache.tika.gr" +
-      "pc.v2.Document2\321\004\n\rTikaV2Service\022p\n\rFetc" +
-      "hAndParse\022-.org.apache.tika.grpc.v2.Fetc" +
-      "hAndParseRequest\032..org.apache.tika.grpc." +
-      "v2.FetchAndParseResponse\"\000\022\253\001\n FetchAndP" +
-      "arseServerSideStreaming\022@.org.apache.tik" +
-      "a.grpc.v2.FetchAndParseServerSideStreami" +
-      "ngRequest\032A.org.apache.tika.grpc.v2.Fetc" +
-      "hAndParseServerSideStreamingResponse\"\0000\001" +
-      "\022\266\001\n#FetchAndParseBiDirectionalStreaming" +
-      "\022C.org.apache.tika.grpc.v2.FetchAndParse" +
-      "BiDirectionalStreamingRequest\032D.org.apac" +
-      "he.tika.grpc.v2.FetchAndParseBiDirection" +
-      "alStreamingResponse\"\000(\0010\001\022g\n\nParseBytes\022" +
-      "*.org.apache.tika.grpc.v2.ParseBytesRequ" +
-      "est\032+.org.apache.tika.grpc.v2.ParseBytes" +
-      "Response\"\000B(\n\027org.apache.tika.grpc.v2B\013T" +
-      "ikaV2ProtoP\001b\006proto3"
+      "t\"\227\001\n\032FetchAndParseStreamRequest\022\022\n\nfetc" +
+      "her_id\030\001 \001(\t\022\021\n\tfetch_key\030\002 \001(\t\022$\n\034addit" +
+      "ional_fetch_config_json\030\003 \001(\t\022\032\n\022parse_c" +
+      "ontext_json\030\005 \001(\tJ\004\010\004\020\005R\nemitter_id\"\256\001\n\033" +
+      "FetchAndParseStreamResponse\022\021\n\tfetch_key" +
+      "\030\001 \001(\t\0225\n\010document\030\002 \001(\0132!.org.apache.ti" +
+      "ka.grpc.v2.DocumentH\000\022=\n\010embedded\030\003 \001(\0132" +
+      ").org.apache.tika.grpc.v2.EmbeddedDocume" +
+      "ntH\000B\006\n\004part\"\277\001\n\021ParseBytesRequest\022\026\n\016co" +
+      "rrelation_id\030\001 \001(\t\022\017\n\007content\030\002 \001(\014\022\025\n\rr" +
+      "esource_name\030\003 \001(\t\022\022\n\nsource_uri\030\004 \001(\t\022\025" +
+      "\n\reffective_uri\030\005 \001(\t\022\020\n\010base_uri\030\006 \001(\t\022" +
+      "\021\n\ttruncated\030\007 \001(\010\022\032\n\022parse_context_json" +
+      "\030\010 \001(\t\"a\n\022ParseBytesResponse\022\026\n\016correlat" +
+      "ion_id\030\001 \001(\t\0223\n\010document\030\002 \001(\0132!.org.apa" +
+      "che.tika.grpc.v2.Document\"o\n\027ParseBytesS" +
+      "treamRequest\022;\n\006header\030\001 \001(\0132).org.apach" +
+      "e.tika.grpc.v2.ParseBytesHeaderH\000\022\017\n\005chu" +
+      "nk\030\002 \001(\014H\000B\006\n\004kind\"\255\001\n\020ParseBytesHeader\022" +
+      "\026\n\016correlation_id\030\001 \001(\t\022\025\n\rresource_name" +
+      "\030\002 \001(\t\022\022\n\nsource_uri\030\003 \001(\t\022\025\n\reffective_" +
+      "uri\030\004 \001(\t\022\020\n\010base_uri\030\005 \001(\t\022\021\n\ttruncated" +
+      "\030\006 \001(\010\022\032\n\022parse_context_json\030\007 \001(\t\"\260\001\n\030P" +
+      "arseBytesStreamResponse\022\026\n\016correlation_i" +
+      "d\030\001 \001(\t\0225\n\010document\030\002 \001(\0132!.org.apache.t" +
+      "ika.grpc.v2.DocumentH\000\022=\n\010embedded\030\003 \001(\013" +
+      "2).org.apache.tika.grpc.v2.EmbeddedDocum" +
+      "entH\000B\006\n\004part2\327\006\n\rTikaV2Service\022p\n\rFetch" +
+      "AndParse\022-.org.apache.tika.grpc.v2.Fetch" +
+      "AndParseRequest\032..org.apache.tika.grpc.v" +
+      "2.FetchAndParseResponse\"\000\022\253\001\n FetchAndPa" +
+      "rseServerSideStreaming\022@.org.apache.tika" +
+      ".grpc.v2.FetchAndParseServerSideStreamin" +
+      "gRequest\032A.org.apache.tika.grpc.v2.Fetch" +
+      "AndParseServerSideStreamingResponse\"\0000\001\022" +
+      "\266\001\n#FetchAndParseBiDirectionalStreaming\022" +
+      "C.org.apache.tika.grpc.v2.FetchAndParseB" +
+      "iDirectionalStreamingRequest\032D.org.apach" +
+      "e.tika.grpc.v2.FetchAndParseBiDirectiona" +
+      "lStreamingResponse\"\000(\0010\001\022\204\001\n\023FetchAndPar" +
+      "seStream\0223.org.apache.tika.grpc.v2.Fetch" +
+      "AndParseStreamRequest\0324.org.apache.tika." +
+      "grpc.v2.FetchAndParseStreamResponse\"\0000\001\022" +
+      "g\n\nParseBytes\022*.org.apache.tika.grpc.v2." +
+      "ParseBytesRequest\032+.org.apache.tika.grpc" +
+      ".v2.ParseBytesResponse\"\000\022}\n\020ParseBytesSt" +
+      "ream\0220.org.apache.tika.grpc.v2.ParseByte" +
+      "sStreamRequest\0321.org.apache.tika.grpc.v2" +
+      ".ParseBytesStreamResponse\"\000(\0010\001B(\n\027org.a" +
+      "pache.tika.grpc.v2B\013TikaV2ProtoP\001b\006proto" +
+      "3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -153,18 +205,48 @@ public final class TikaV2Proto {
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_org_apache_tika_grpc_v2_FetchAndParseBiDirectionalStreamingResponse_descriptor,
         new java.lang.String[] { "FetchKey", "Document", });
-    internal_static_org_apache_tika_grpc_v2_ParseBytesRequest_descriptor =
+    internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamRequest_descriptor =
       getDescriptor().getMessageTypes().get(6);
+    internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamRequest_descriptor,
+        new java.lang.String[] { "FetcherId", "FetchKey", "AdditionalFetchConfigJson", "ParseContextJson", });
+    internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamResponse_descriptor =
+      getDescriptor().getMessageTypes().get(7);
+    internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_org_apache_tika_grpc_v2_FetchAndParseStreamResponse_descriptor,
+        new java.lang.String[] { "FetchKey", "Document", "Embedded", "Part", });
+    internal_static_org_apache_tika_grpc_v2_ParseBytesRequest_descriptor =
+      getDescriptor().getMessageTypes().get(8);
     internal_static_org_apache_tika_grpc_v2_ParseBytesRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_org_apache_tika_grpc_v2_ParseBytesRequest_descriptor,
         new java.lang.String[] { "CorrelationId", "Content", "ResourceName", "SourceUri", "EffectiveUri", "BaseUri", "Truncated", "ParseContextJson", });
     internal_static_org_apache_tika_grpc_v2_ParseBytesResponse_descriptor =
-      getDescriptor().getMessageTypes().get(7);
+      getDescriptor().getMessageTypes().get(9);
     internal_static_org_apache_tika_grpc_v2_ParseBytesResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_org_apache_tika_grpc_v2_ParseBytesResponse_descriptor,
         new java.lang.String[] { "CorrelationId", "Document", });
+    internal_static_org_apache_tika_grpc_v2_ParseBytesStreamRequest_descriptor =
+      getDescriptor().getMessageTypes().get(10);
+    internal_static_org_apache_tika_grpc_v2_ParseBytesStreamRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_org_apache_tika_grpc_v2_ParseBytesStreamRequest_descriptor,
+        new java.lang.String[] { "Header", "Chunk", "Kind", });
+    internal_static_org_apache_tika_grpc_v2_ParseBytesHeader_descriptor =
+      getDescriptor().getMessageTypes().get(11);
+    internal_static_org_apache_tika_grpc_v2_ParseBytesHeader_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_org_apache_tika_grpc_v2_ParseBytesHeader_descriptor,
+        new java.lang.String[] { "CorrelationId", "ResourceName", "SourceUri", "EffectiveUri", "BaseUri", "Truncated", "ParseContextJson", });
+    internal_static_org_apache_tika_grpc_v2_ParseBytesStreamResponse_descriptor =
+      getDescriptor().getMessageTypes().get(12);
+    internal_static_org_apache_tika_grpc_v2_ParseBytesStreamResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_org_apache_tika_grpc_v2_ParseBytesStreamResponse_descriptor,
+        new java.lang.String[] { "CorrelationId", "Document", "Embedded", "Part", });
     org.apache.tika.grpc.v2.DocumentOuterClass.getDescriptor();
   }
 

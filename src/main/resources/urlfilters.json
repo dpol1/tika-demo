@@ -1,0 +1,12 @@
+{
+  "org.apache.stormcrawler.filtering.URLFilters": [
+    {
+      "class": "org.apache.stormcrawler.filtering.host.HostURLFilter",
+      "name": "HostURLFilter",
+      "params": {
+        "ignoreOutsideHost": true,
+        "ignoreOutsideDomain": false
+      }
+    }
+  ]
+}

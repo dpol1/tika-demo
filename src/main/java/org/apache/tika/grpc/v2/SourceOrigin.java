@@ -45,6 +45,7 @@ private static final long serialVersionUID = 0L;
             org.apache.tika.grpc.v2.SourceOrigin.class, org.apache.tika.grpc.v2.SourceOrigin.Builder.class);
   }
 
+  private int bitField0_;
   public static final int FILENAME_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
   private volatile java.lang.Object filename_ = "";
@@ -87,7 +88,23 @@ private static final long serialVersionUID = 0L;
   public static final int BYTE_SIZE_FIELD_NUMBER = 2;
   private long byteSize_ = 0L;
   /**
-   * <code>int64 byte_size = 2;</code>
+   * <pre>
+   * Unset when the size is not known; 0 is an empty source.
+   * </pre>
+   *
+   * <code>optional int64 byte_size = 2;</code>
+   * @return Whether the byteSize field is set.
+   */
+  @java.lang.Override
+  public boolean hasByteSize() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * Unset when the size is not known; 0 is an empty source.
+   * </pre>
+   *
+   * <code>optional int64 byte_size = 2;</code>
    * @return The byteSize.
    */
   @java.lang.Override
@@ -99,6 +116,12 @@ private static final long serialVersionUID = 0L;
   @SuppressWarnings("serial")
   private volatile java.lang.Object parser_ = "";
   /**
+   * <pre>
+   * The parser that parsed the document: the last tk:parsed-by entry, so a
+   * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+   * has the full list.
+   * </pre>
+   *
    * <code>string parser = 3;</code>
    * @return The parser.
    */
@@ -116,6 +139,12 @@ private static final long serialVersionUID = 0L;
     }
   }
   /**
+   * <pre>
+   * The parser that parsed the document: the last tk:parsed-by entry, so a
+   * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+   * has the full list.
+   * </pre>
+   *
    * <code>string parser = 3;</code>
    * @return The bytes for parser.
    */
@@ -140,8 +169,10 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-   * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-   * digester configured. Downstream consumers use it to tie derived artifacts
+   * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+   * the pipeline has no digester configured or the parse failed before digesting.
+   * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+   * this is always set. Downstream consumers use it to tie derived artifacts
    * (annotations, index entries) back to the exact bytes that were parsed.
    * </pre>
    *
@@ -164,8 +195,10 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-   * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-   * digester configured. Downstream consumers use it to tie derived artifacts
+   * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+   * the pipeline has no digester configured or the parse failed before digesting.
+   * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+   * this is always set. Downstream consumers use it to tie derived artifacts
    * (annotations, index entries) back to the exact bytes that were parsed.
    * </pre>
    *
@@ -344,7 +377,7 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(filename_)) {
       com.google.protobuf.GeneratedMessageV3.writeString(output, 1, filename_);
     }
-    if (byteSize_ != 0L) {
+    if (((bitField0_ & 0x00000001) != 0)) {
       output.writeInt64(2, byteSize_);
     }
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(parser_)) {
@@ -377,7 +410,7 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(filename_)) {
       size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, filename_);
     }
-    if (byteSize_ != 0L) {
+    if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeInt64Size(2, byteSize_);
     }
@@ -417,8 +450,11 @@ private static final long serialVersionUID = 0L;
 
     if (!getFilename()
         .equals(other.getFilename())) return false;
-    if (getByteSize()
-        != other.getByteSize()) return false;
+    if (hasByteSize() != other.hasByteSize()) return false;
+    if (hasByteSize()) {
+      if (getByteSize()
+          != other.getByteSize()) return false;
+    }
     if (!getParser()
         .equals(other.getParser())) return false;
     if (!getSha256()
@@ -444,9 +480,11 @@ private static final long serialVersionUID = 0L;
     hash = (19 * hash) + getDescriptor().hashCode();
     hash = (37 * hash) + FILENAME_FIELD_NUMBER;
     hash = (53 * hash) + getFilename().hashCode();
-    hash = (37 * hash) + BYTE_SIZE_FIELD_NUMBER;
-    hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
-        getByteSize());
+    if (hasByteSize()) {
+      hash = (37 * hash) + BYTE_SIZE_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          getByteSize());
+    }
     hash = (37 * hash) + PARSER_FIELD_NUMBER;
     hash = (53 * hash) + getParser().hashCode();
     hash = (37 * hash) + SHA256_FIELD_NUMBER;
@@ -635,8 +673,10 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000001) != 0)) {
         result.filename_ = filename_;
       }
+      int to_bitField0_ = 0;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.byteSize_ = byteSize_;
+        to_bitField0_ |= 0x00000001;
       }
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.parser_ = parser_;
@@ -656,6 +696,7 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000080) != 0)) {
         result.truncated_ = truncated_;
       }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -707,7 +748,7 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000001;
         onChanged();
       }
-      if (other.getByteSize() != 0L) {
+      if (other.hasByteSize()) {
         setByteSize(other.getByteSize());
       }
       if (!other.getParser().isEmpty()) {
@@ -895,7 +936,23 @@ private static final long serialVersionUID = 0L;
 
     private long byteSize_ ;
     /**
-     * <code>int64 byte_size = 2;</code>
+     * <pre>
+     * Unset when the size is not known; 0 is an empty source.
+     * </pre>
+     *
+     * <code>optional int64 byte_size = 2;</code>
+     * @return Whether the byteSize field is set.
+     */
+    @java.lang.Override
+    public boolean hasByteSize() {
+      return ((bitField0_ & 0x00000002) != 0);
+    }
+    /**
+     * <pre>
+     * Unset when the size is not known; 0 is an empty source.
+     * </pre>
+     *
+     * <code>optional int64 byte_size = 2;</code>
      * @return The byteSize.
      */
     @java.lang.Override
@@ -903,7 +960,11 @@ private static final long serialVersionUID = 0L;
       return byteSize_;
     }
     /**
-     * <code>int64 byte_size = 2;</code>
+     * <pre>
+     * Unset when the size is not known; 0 is an empty source.
+     * </pre>
+     *
+     * <code>optional int64 byte_size = 2;</code>
      * @param value The byteSize to set.
      * @return This builder for chaining.
      */
@@ -915,7 +976,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
-     * <code>int64 byte_size = 2;</code>
+     * <pre>
+     * Unset when the size is not known; 0 is an empty source.
+     * </pre>
+     *
+     * <code>optional int64 byte_size = 2;</code>
      * @return This builder for chaining.
      */
     public Builder clearByteSize() {
@@ -927,6 +992,12 @@ private static final long serialVersionUID = 0L;
 
     private java.lang.Object parser_ = "";
     /**
+     * <pre>
+     * The parser that parsed the document: the last tk:parsed-by entry, so a
+     * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+     * has the full list.
+     * </pre>
+     *
      * <code>string parser = 3;</code>
      * @return The parser.
      */
@@ -943,6 +1014,12 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The parser that parsed the document: the last tk:parsed-by entry, so a
+     * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+     * has the full list.
+     * </pre>
+     *
      * <code>string parser = 3;</code>
      * @return The bytes for parser.
      */
@@ -960,6 +1037,12 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The parser that parsed the document: the last tk:parsed-by entry, so a
+     * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+     * has the full list.
+     * </pre>
+     *
      * <code>string parser = 3;</code>
      * @param value The parser to set.
      * @return This builder for chaining.
@@ -973,6 +1056,12 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The parser that parsed the document: the last tk:parsed-by entry, so a
+     * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+     * has the full list.
+     * </pre>
+     *
      * <code>string parser = 3;</code>
      * @return This builder for chaining.
      */
@@ -983,6 +1072,12 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The parser that parsed the document: the last tk:parsed-by entry, so a
+     * dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+     * has the full list.
+     * </pre>
+     *
      * <code>string parser = 3;</code>
      * @param value The bytes for parser to set.
      * @return This builder for chaining.
@@ -1001,8 +1096,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-     * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-     * digester configured. Downstream consumers use it to tie derived artifacts
+     * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+     * the pipeline has no digester configured or the parse failed before digesting.
+     * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+     * this is always set. Downstream consumers use it to tie derived artifacts
      * (annotations, index entries) back to the exact bytes that were parsed.
      * </pre>
      *
@@ -1024,8 +1121,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-     * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-     * digester configured. Downstream consumers use it to tie derived artifacts
+     * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+     * the pipeline has no digester configured or the parse failed before digesting.
+     * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+     * this is always set. Downstream consumers use it to tie derived artifacts
      * (annotations, index entries) back to the exact bytes that were parsed.
      * </pre>
      *
@@ -1048,8 +1147,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-     * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-     * digester configured. Downstream consumers use it to tie derived artifacts
+     * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+     * the pipeline has no digester configured or the parse failed before digesting.
+     * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+     * this is always set. Downstream consumers use it to tie derived artifacts
      * (annotations, index entries) back to the exact bytes that were parsed.
      * </pre>
      *
@@ -1068,8 +1169,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-     * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-     * digester configured. Downstream consumers use it to tie derived artifacts
+     * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+     * the pipeline has no digester configured or the parse failed before digesting.
+     * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+     * this is always set. Downstream consumers use it to tie derived artifacts
      * (annotations, index entries) back to the exact bytes that were parsed.
      * </pre>
      *
@@ -1085,8 +1188,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-     * recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-     * digester configured. Downstream consumers use it to tie derived artifacts
+     * recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+     * the pipeline has no digester configured or the parse failed before digesting.
+     * ParseBytes holds the bytes, so it computes the digest itself in those cases and
+     * this is always set. Downstream consumers use it to tie derived artifacts
      * (annotations, index entries) back to the exact bytes that were parsed.
      * </pre>
      *

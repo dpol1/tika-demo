@@ -2,9 +2,10 @@
 """Reads the lines ParseBytesBolt wrote and the web server's access log, prints one PASS or FAIL
 line per check, exits 1 if any check failed.
 
-    python3 verify.py [out/results.jsonl] [out/access.log] [seeds file] [out/index.log]
+    python3 verify.py [out/results.jsonl] [out/access.log] [seeds file] [out/index.log] [out/bykey.jsonl]
 
 The documents under /bad/ are broken on purpose; the checks that expect a clean parse skip them.
+With the last argument, the lines FetchByKey wrote for the crawl's WARC are checked too.
 """
 
 import hashlib
@@ -19,6 +20,7 @@ RESULTS = sys.argv[1] if len(sys.argv) > 1 else "out/results.jsonl"
 LOG = sys.argv[2] if len(sys.argv) > 2 else "out/access.log"
 SEEDS = sys.argv[3] if len(sys.argv) > 3 else "testserver/seeds.txt"
 INDEX = sys.argv[4] if len(sys.argv) > 4 else "out/index.log"
+BYKEY = sys.argv[5] if len(sys.argv) > 5 else None
 with open("crawler-conf.yaml") as f:
     limit = re.search(r"^\s*http\.content\.limit:\s*(\d+)", f.read(), re.M)
 if not limit:
@@ -72,10 +74,12 @@ good = [r for r in docs if not path_of(r["url"]).startswith("/bad/")]
 
 check("no rpc errors", not errors, "; ".join(f"{r['url']}: {r['error']}" for r in errors) or "none")
 
-not_clean = [(path_of(r["url"]), r.get("pipes_status"), r.get("status"), r.get("errors")) for r in good
+# A document the bolt sent as truncated comes back STATUS_PARTIAL; "truncation flag" checks it.
+whole = [r for r in good if not r.get("truncated_sent")]
+not_clean = [(path_of(r["url"]), r.get("pipes_status"), r.get("status"), r.get("errors")) for r in whole
              if r.get("pipes_status") != "PARSE_SUCCESS" or r.get("status") != "STATUS_SUCCESS" or r.get("errors")]
-check("all parse success", bool(good) and not not_clean,
-      not_clean or f"{len(good)}/{len(good)} PARSE_SUCCESS, status STATUS_SUCCESS, no parser errors")
+check("all parse success", bool(whole) and not not_clean,
+      not_clean or f"{len(whole)}/{len(whole)} PARSE_SUCCESS, status STATUS_SUCCESS, no parser errors")
 
 # A distinct correlation id detects replies that only echo the source URL.
 bad = [(path_of(r["url"]), r["doc_id"], r.get("reply_correlation_id")) for r in docs
@@ -94,12 +98,10 @@ check("byte size echoed", bool(docs) and not bad,
       bad or f"{len(docs)}/{len(docs)} origin.byte_size == bytes sent")
 
 # Both sides hashed the bytes independently; an empty hash on the server side does not count.
-# A failed parse returns no digest, so failed documents are left out.
-hashed = [r for r in docs if r.get("status") != "STATUS_FAILED"]
-bad = [(path_of(r["url"]), r["client_sha256"][:12], r["origin_sha256"][:12]) for r in hashed
+bad = [(path_of(r["url"]), r["client_sha256"][:12], r["origin_sha256"][:12]) for r in docs
        if not (r["origin_sha256"] and r["origin_sha256"] == r["client_sha256"])]
-check("same sha256", bool(hashed) and not bad,
-      bad or f"{len(hashed)}/{len(hashed)} sha256 equal, non-empty")
+check("same sha256", bool(docs) and not bad,
+      bad or f"{len(docs)}/{len(docs)} sha256 equal, non-empty")
 
 gets = Counter()
 try:
@@ -179,8 +181,8 @@ others_flagged = [path_of(r["url"]) for r in docs if r is not big and (r.get("tr
 check(
     "truncation flag",
     bool(big) and big.get("truncated_sent") and big.get("truncated") and big["bytes"] == CONTENT_LIMIT
-    and not others_flagged,
-    ({k: big.get(k) for k in ("bytes", "truncated_sent", "truncated")} if big else "no result")
+    and big.get("status") == "STATUS_PARTIAL" and not others_flagged,
+    ({k: big.get(k) for k in ("bytes", "truncated_sent", "truncated", "status")} if big else "no result")
     if not others_flagged else f"truncated set on untruncated documents: {others_flagged}",
 )
 
@@ -248,6 +250,49 @@ check(
     f"{sum(1 for d in indexed.values() if 'tika.status' in d)} indexed documents carry tika.status; testPDF.pdf "
     + str({k: v for k, v in pdf_fields.items() if k in ("tika.title", "tika.status", "tika.pages")}),
 )
+
+if BYKEY:
+    # A record of the WARC has a path of one level; a document inside a record has two.
+    with open(BYKEY) as f:
+        parts = [json.loads(line) for line in f if line.strip()]
+    embedded = [p for p in parts if p["part"] == "embedded"]
+    top = [p for p in embedded if p["path"].count("/") == 1]
+    records = {p["extra"].get("warc:WARC-Target-URI"): p for p in top}
+    fetched = {r["url"] for r in results}
+    check(
+        "by key: one record per fetched URL",
+        bool(top) and len(records) == len(top) and set(records) == fetched,
+        f"{len(top)} WARC records for {len(fetched)} fetched URLs",
+    )
+
+    sent = [r for r in results if r.get("client_sha256")]
+    differ = [path_of(r["url"]) for r in sent
+              if records.get(r["url"], {}).get("origin_sha256") != r["client_sha256"]]
+    check("by key: same bytes as ParseBytes", bool(sent) and not differ,
+          differ or f"{len(sent)}/{len(sent)} records carry the sha256 the bolt computed")
+
+    # The empty body is the only record Tika reports as incomplete.
+    not_clean = sorted((path_of(p["extra"].get("warc:WARC-Target-URI") or p["path"]), p.get("status"))
+                       for p in embedded if p.get("status") != "STATUS_SUCCESS")
+    check("by key: records parsed", bool(embedded) and not_clean == [("/bad/empty", "STATUS_PARTIAL")],
+          f"{len(embedded) - len(not_clean)}/{len(embedded)} STATUS_SUCCESS, others: {not_clean}")
+
+    parent = next((p for url, p in records.items()
+                   if url and path_of(url) == "/docs/testPDF_childAttachments.pdf"), None)
+    attachments = [p for p in embedded if parent and p["path"].startswith(parent["path"] + "/")]
+    names = sorted(p["path"].rsplit("/", 1)[1] for p in attachments)
+    named = names == ["Press Quality(1).joboptions", "Unit10.doc"]
+    # The stream ends with one Document that repeats none of the embedded documents.
+    documents = [p for p in parts if p["part"] == "document"]
+    last = parts[-1] if parts else {}
+    check(
+        "by key: attachments and final document",
+        named and len(documents) == 1 and last.get("part") == "document"
+        and last.get("status") == "STATUS_SUCCESS" and last.get("embedded_in_document") == 0,
+        f"{len(attachments) if named else names} documents inside testPDF_childAttachments.pdf; {len(documents)} final document, "
+        f"last message: {last.get('part')} {last.get('status')}, "
+        f"{last.get('embedded_in_document')} embedded documents repeated in it",
+    )
 
 print()
 if failures:
