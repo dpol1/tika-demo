@@ -16,7 +16,9 @@ LOG = Path("sample-run/access.log").read_text().splitlines(keepends=True)
 INDEX = Path("sample-run/index.log")
 BYKEY = [json.loads(line) for line in Path("sample-run/bykey.jsonl").read_text().splitlines()]
 EMBEDDED, DOCUMENT = BYKEY[:-1], BYKEY[-1]
-P5 = next(r["url"] for r in ROWS if urlparse(r["url"]).path == "/p5")
+# The two documents inside a record: the attachments of testPDF_childAttachments.pdf.
+FIRST, SECOND = [p for p in EMBEDDED if p["path"].count("/") > 1]
+P5 =next(r["url"] for r in ROWS if urlparse(r["url"]).path == "/p5")
 
 
 def run(rows, log=LOG, bykey=BYKEY):
@@ -63,6 +65,8 @@ CASES = [
     ("by key: attachments and final document", "", run(ROWS, bykey=BYKEY + [DOCUMENT])),
     ("by key: attachments and final document", "",
      run(ROWS, bykey=EMBEDDED + [dict(DOCUMENT, embedded_in_document=len(EMBEDDED))])),
+    ("by key: attachments and final document", SECOND["path"].rsplit("/", 1)[1],
+     run(ROWS, bykey=[SECOND if p is FIRST else p for p in EMBEDDED] + [DOCUMENT])),
 ]
 
 assert run(ROWS) == Path("sample-run/verify.txt").read_text(), "sample run output changed"

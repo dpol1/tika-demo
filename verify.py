@@ -280,14 +280,16 @@ if BYKEY:
     parent = next((p for url, p in records.items()
                    if url and path_of(url) == "/docs/testPDF_childAttachments.pdf"), None)
     attachments = [p for p in embedded if parent and p["path"].startswith(parent["path"] + "/")]
+    names = sorted(p["path"].rsplit("/", 1)[1] for p in attachments)
+    named = names == ["Press Quality(1).joboptions", "Unit10.doc"]
     # The stream ends with one Document that repeats none of the embedded documents.
     documents = [p for p in parts if p["part"] == "document"]
     last = parts[-1] if parts else {}
     check(
         "by key: attachments and final document",
-        len(attachments) == 2 and len(documents) == 1 and last.get("part") == "document"
+        named and len(documents) == 1 and last.get("part") == "document"
         and last.get("status") == "STATUS_SUCCESS" and last.get("embedded_in_document") == 0,
-        f"{len(attachments)} documents inside testPDF_childAttachments.pdf; {len(documents)} final document, "
+        f"{len(attachments) if named else names} documents inside testPDF_childAttachments.pdf; {len(documents)} final document, "
         f"last message: {last.get('part')} {last.get('status')}, "
         f"{last.get('embedded_in_document')} embedded documents repeated in it",
     )

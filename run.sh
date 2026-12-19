@@ -33,7 +33,9 @@ cleanup() {
     [ -n "${SERVER_PID:-}" ] && kill "$SERVER_PID" 2>/dev/null || true
     [ -n "${TIKA_PID:-}" ] && kill "$TIKA_PID" 2>/dev/null || true
     docker rm -f "$FRONTIER" "$STORE" >/dev/null 2>&1 || true
+    [ -z "$CONFIG_WITH_KEYS" ] || rm -f "$CONFIG_WITH_KEYS"
 }
+CONFIG_WITH_KEYS=""
 trap cleanup EXIT
 
 # Checks before out/ is touched.
@@ -77,12 +79,15 @@ if [ -z "$TIKA_TARGET" ]; then
     sed -e "s#JAVA_PATH#$(python3 -c 'import os, shutil; print(os.path.realpath(shutil.which("java")))')#" \
         -e "s#PLUGIN_ROOTS#$(cd "$TIKA_DIR" && pwd)/tika-grpc/target/plugins#" \
         -e "s#S3_ENDPOINT#http://127.0.0.1:$S3_PORT#" \
-        -e "s#S3_ACCESS_KEY#$S3_ACCESS_KEY#" -e "s#S3_SECRET_KEY#$S3_SECRET_KEY#" \
         tika/config.template.json > out/tika-config.json
+    # The server reads a copy that holds the store's keys; the one in out/ has none.
+    CONFIG_WITH_KEYS=$(mktemp)
+    sed -e "s#S3_ACCESS_KEY#$S3_ACCESS_KEY#" -e "s#S3_SECRET_KEY#$S3_SECRET_KEY#" \
+        out/tika-config.json > "$CONFIG_WITH_KEYS"
     echo ">>> starting tika-grpc from $TIKA_DIR @ $(git -C "$TIKA_DIR" rev-parse --short HEAD)"
     # cp.txt also lists plugin zips; plugins load from plugin-roots, so the zips are dropped.
     java -cp "$TIKA_DIR/tika-grpc/target/classes:$(tr ':' '\n' < "$CP_FILE" | grep -v '\.zip$' | paste -s -d : -)" \
-        org.apache.tika.pipes.grpc.TikaGrpcServer -c out/tika-config.json -p "$PORT" \
+        org.apache.tika.pipes.grpc.TikaGrpcServer -c "$CONFIG_WITH_KEYS" -p "$PORT" \
         > out/tika-server.log 2>&1 &
     TIKA_PID=$!
     for _ in $(seq 1 90); do (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null && break; sleep 1; done
