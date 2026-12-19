@@ -46,10 +46,6 @@ flowchart LR
     bolt --> results[out/results.jsonl] --> verify[verify.py]
     indexer -- out/index.log --> verify
     web -- access log --> verify
-    fetcher --> warc[out/warc] -- after the crawl --> store[RustFS]
-    client[FetchByKey] -- key --> tika
-    store -- object --> tika
-    tika -- one message per record --> client --> bykey[out/bykey.jsonl] --> verify
 ```
 
 [`ParseBytesBolt`](src/main/java/e2e/ParseBytesBolt.java) only uses the classes generated from
@@ -70,6 +66,15 @@ line per document. For `testPDF.pdf`:
 
 A failed parse is still a normal reply, so the document goes on to the indexer. If Tika is
 down, the bolt retries twice and then fails the tuple.
+
+```mermaid
+flowchart LR
+    fetcher[fetcher] --> warc[out/warc] --> store[RustFS]
+    client[FetchByKey] -- key --> tika[Tika]
+    store -- object --> tika
+    tika -- one message per record --> client
+    client --> bykey[out/bykey.jsonl] --> verify[verify.py]
+```
 
 StormCrawler's `WARCHdfsBolt` writes the WARC. [`FetchByKey`](src/main/java/e2e/FetchByKey.java)
 sends its key and writes one JSON line per message: one for each record, one for each document
