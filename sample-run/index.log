@@ -1,7 +1,7 @@
 url	http://parsebytes.127.0.0.1.nip.io:8099/bad/empty
 tika.status	SKIPPED_EMPTY
 url	http://parsebytes.127.0.0.1.nip.io:8099/bad/garbage.pdf
-tika.content_type	
+tika.content_type	application/pdf
 tika.status	STATUS_FAILED
 tika.errors	121 chars
 url	http://parsebytes.127.0.0.1.nip.io:8099/bad/truncated.pdf
@@ -10,7 +10,8 @@ tika.pages	1
 tika.status	STATUS_SUCCESS
 url	http://parsebytes.127.0.0.1.nip.io:8099/big
 tika.content_type	text/html; charset=windows-1252
-tika.status	STATUS_SUCCESS
+tika.status	STATUS_PARTIAL
+tika.errors	112 chars
 url	http://parsebytes.127.0.0.1.nip.io:8099/docs/testPDF.pdf
 tika.title	Apache Tika - Apache Tika
 tika.created	2007-09-15T09:02:31Z

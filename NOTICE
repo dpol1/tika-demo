@@ -4,7 +4,7 @@ Copyright 2026 Davide Polato
 This repository redistributes:
 
 - proto/org/apache/tika/grpc/v2/document.proto and tika_v2.proto, copied unchanged from
-  commit 1b8355582828fd53e622923c2350da27761513d5 of
+  commit 906ef71563d82cf38d7e53a8834202c12fa7c072 of
   https://github.com/ai-pipestream/tika (a fork of Apache Tika, Apache License 2.0), and the
   Java classes under src/main/java/org/apache/tika/grpc/v2 generated from them;
 - testserver/docs/testPDF.pdf, testPDF_childAttachments.pdf and testPDF_protected.pdf, as

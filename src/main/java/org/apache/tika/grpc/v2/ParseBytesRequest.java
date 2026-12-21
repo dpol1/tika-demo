@@ -100,8 +100,9 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * Bytes to parse. Required, at most the server's parseBytesMaxContentBytes. The
-   * whole request must also fit the server's gRPC inbound limit: 4 MiB unless
-   * maxInboundMessageBytes sets another value.
+   * whole request must also fit the server's gRPC inbound limit: by default
+   * parseBytesMaxContentBytes plus 1 MiB (257 MiB), unless maxInboundMessageBytes
+   * sets another value.
    * </pre>
    *
    * <code>bytes content = 2;</code>
@@ -295,7 +296,9 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * Set when the caller cut the bytes short, for example at a crawler's size limit.
-   * Returned as Document.origin.truncated.
+   * Returned as Document.origin.truncated. A parse that would otherwise be
+   * STATUS_SUCCESS is reported as STATUS_PARTIAL, because parsers can recover cut-off
+   * bytes silently while losing metadata stored past the cut.
    * </pre>
    *
    * <code>bool truncated = 7;</code>
@@ -947,8 +950,9 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Bytes to parse. Required, at most the server's parseBytesMaxContentBytes. The
-     * whole request must also fit the server's gRPC inbound limit: 4 MiB unless
-     * maxInboundMessageBytes sets another value.
+     * whole request must also fit the server's gRPC inbound limit: by default
+     * parseBytesMaxContentBytes plus 1 MiB (257 MiB), unless maxInboundMessageBytes
+     * sets another value.
      * </pre>
      *
      * <code>bytes content = 2;</code>
@@ -961,8 +965,9 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Bytes to parse. Required, at most the server's parseBytesMaxContentBytes. The
-     * whole request must also fit the server's gRPC inbound limit: 4 MiB unless
-     * maxInboundMessageBytes sets another value.
+     * whole request must also fit the server's gRPC inbound limit: by default
+     * parseBytesMaxContentBytes plus 1 MiB (257 MiB), unless maxInboundMessageBytes
+     * sets another value.
      * </pre>
      *
      * <code>bytes content = 2;</code>
@@ -979,8 +984,9 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Bytes to parse. Required, at most the server's parseBytesMaxContentBytes. The
-     * whole request must also fit the server's gRPC inbound limit: 4 MiB unless
-     * maxInboundMessageBytes sets another value.
+     * whole request must also fit the server's gRPC inbound limit: by default
+     * parseBytesMaxContentBytes plus 1 MiB (257 MiB), unless maxInboundMessageBytes
+     * sets another value.
      * </pre>
      *
      * <code>bytes content = 2;</code>
@@ -1340,7 +1346,9 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Set when the caller cut the bytes short, for example at a crawler's size limit.
-     * Returned as Document.origin.truncated.
+     * Returned as Document.origin.truncated. A parse that would otherwise be
+     * STATUS_SUCCESS is reported as STATUS_PARTIAL, because parsers can recover cut-off
+     * bytes silently while losing metadata stored past the cut.
      * </pre>
      *
      * <code>bool truncated = 7;</code>
@@ -1353,7 +1361,9 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Set when the caller cut the bytes short, for example at a crawler's size limit.
-     * Returned as Document.origin.truncated.
+     * Returned as Document.origin.truncated. A parse that would otherwise be
+     * STATUS_SUCCESS is reported as STATUS_PARTIAL, because parsers can recover cut-off
+     * bytes silently while losing metadata stored past the cut.
      * </pre>
      *
      * <code>bool truncated = 7;</code>
@@ -1370,7 +1380,9 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * Set when the caller cut the bytes short, for example at a crawler's size limit.
-     * Returned as Document.origin.truncated.
+     * Returned as Document.origin.truncated. A parse that would otherwise be
+     * STATUS_SUCCESS is reported as STATUS_PARTIAL, because parsers can recover cut-off
+     * bytes silently while losing metadata stored past the cut.
      * </pre>
      *
      * <code>bool truncated = 7;</code>

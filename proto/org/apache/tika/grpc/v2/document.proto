@@ -28,7 +28,6 @@ syntax = "proto3";
 
 package org.apache.tika.grpc.v2;
 
-import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
 
 option java_multiple_files = true;
@@ -38,9 +37,12 @@ message Document {
   // envelope
   // The caller's key for the request: fetch_key on FetchAndParse, correlation_id
   // on ParseBytes, returned unchanged. To identify the parsed bytes, use
-  // origin.sha256, which is set when a digester is configured.
+  // origin.sha256, which is set when a digester is configured (always on ParseBytes).
   string id = 1;
-  string content_type = 2;             // Tika-detected MIME type
+  // Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+  // server fills it from the bytes and resource name: magic bytes, plus a look inside
+  // gzip (a gzipped WARC is application/warc+gz), but no container detection.
+  string content_type = 2;
   google.protobuf.Timestamp parsed_at = 4;
   ParseStatus status = 5;
   SourceOrigin origin = 6;
@@ -49,43 +51,42 @@ message Document {
   DocumentMetadata metadata = 20;      // typed common fields
   repeated MetadataField extra = 21;   // tagged tail: everything not already typed
 
-  // Results that external parsers attached to this document (TIKA-4771). Tika's own
-  // parse never sets them: a composer appends them after calling Tika and the external
-  // parsers with the same bytes. One entry per contribution slot.
-  repeated ExtensionResult extensions = 40;
+  // The documents found inside this one, in the order Tika's recursive parse lists
+  // them: a WARC's records, an archive's entries, an email's attachments, and the
+  // documents inside those. Flat: nesting is in each one's path.
+  repeated EmbeddedDocument embedded = 30;
 
-  // Field numbers 3, 10-19, 30-39 and 41+ are left unassigned for later fields.
+  // Field numbers 3, 10-19 and 31+ are left unassigned for later fields.
 }
 
-// One external parser's contribution to a Document (TIKA-4771). Tika never models
-// the payload: its schema belongs to the producer, and a consumer unpacks only the
-// types it understands.
-message ExtensionResult {
-  enum Status {
-    STATUS_UNSPECIFIED = 0;
-    STATUS_OK = 1;
-    STATUS_EMPTY = 2;
-    STATUS_FAILED = 3;
-    STATUS_SKIPPED = 4;
-  }
-  // Names the composer's contribution slot, not a service instance: the same service
-  // called twice is two slots.
-  string producer_id = 1;
-  Status status = 2;
-  // The producer's own message. Several results (one per page, say) belong inside it,
-  // not in several envelopes.
-  google.protobuf.Any payload = 3;
-  repeated string warnings = 4;
-  int64 elapsed_ms = 5;
+// One document found inside a Document, typed the same way.
+message EmbeddedDocument {
+  // Where it sits, as Tika's tk:embedded-resource-path: "/page.html", or
+  // "/archive.zip/report.pdf" for a document inside another embedded one.
+  string path = 1;
+  // Tika-detected MIME type.
+  string content_type = 2;
+  // filename, byte_size, parser and sha256 as Tika recorded them for this document.
+  SourceOrigin origin = 3;
+  // STATUS_PARTIAL with the error when its parse failed after recording metadata.
+  ParseStatus status = 4;
+  DocumentMetadata metadata = 5;
+  repeated MetadataField extra = 6;
 }
 
 message SourceOrigin {
   string filename = 1;
-  int64 byte_size = 2;
+  // Unset when the size is not known; 0 is an empty source.
+  optional int64 byte_size = 2;
+  // The parser that parsed the document: the last tk:parsed-by entry, so a
+  // dispatcher such as DefaultParser is never named here. ParseStatus.parsers_used
+  // has the full list.
   string parser = 3;
   // Hex-encoded SHA-256 of the source bytes, taken from the digest the parse pipeline
-  // recorded (the tk:digest:SHA-256 metadata value). Empty when the pipeline has no
-  // digester configured. Downstream consumers use it to tie derived artifacts
+  // recorded (the tk:digest:SHA-256 metadata value). FetchAndParse leaves it empty when
+  // the pipeline has no digester configured or the parse failed before digesting.
+  // ParseBytes holds the bytes, so it computes the digest itself in those cases and
+  // this is always set. Downstream consumers use it to tie derived artifacts
   // (annotations, index entries) back to the exact bytes that were parsed.
   string sha256 = 4;
   // Set only by ParseBytes, from the request; empty for FetchAndParse. The URIs the

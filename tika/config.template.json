@@ -3,7 +3,7 @@
     "timeout-limits": { "progressTimeoutMillis": 60000 },
     "commons-digester-factory": {
       "digests": [ { "algorithm": "SHA256" } ],
-      "skipContainerDocumentDigest": false
+      "skipContainerDocumentDigest": true
     }
   },
   "metadata-list": { "typedValues": true },
@@ -13,6 +13,20 @@
     "numClients": 2,
     "maxInlineBytes": 1048576,
     "forkedJvmArgs": [ "-Xmx1g", "-XX:ParallelGCThreads=2" ]
+  },
+  "fetchers": {
+    "s3": {
+      "s3-fetcher": {
+        "bucket": "crawl",
+        "region": "us-east-1",
+        "credentialsProvider": "key_secret",
+        "accessKey": "S3_ACCESS_KEY",
+        "secretKey": "S3_SECRET_KEY",
+        "endpointConfigurationService": "S3_ENDPOINT",
+        "pathStyleAccessEnabled": true,
+        "spoolToTemp": false
+      }
+    }
   },
   "plugin-roots": "PLUGIN_ROOTS"
 }

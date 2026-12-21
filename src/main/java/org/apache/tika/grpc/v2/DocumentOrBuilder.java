@@ -13,7 +13,7 @@ public interface DocumentOrBuilder extends
    * envelope
    * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
    * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-   * origin.sha256, which is set when a digester is configured.
+   * origin.sha256, which is set when a digester is configured (always on ParseBytes).
    * </pre>
    *
    * <code>string id = 1;</code>
@@ -25,7 +25,7 @@ public interface DocumentOrBuilder extends
    * envelope
    * The caller's key for the request: fetch_key on FetchAndParse, correlation_id
    * on ParseBytes, returned unchanged. To identify the parsed bytes, use
-   * origin.sha256, which is set when a digester is configured.
+   * origin.sha256, which is set when a digester is configured (always on ParseBytes).
    * </pre>
    *
    * <code>string id = 1;</code>
@@ -36,7 +36,9 @@ public interface DocumentOrBuilder extends
 
   /**
    * <pre>
-   * Tika-detected MIME type
+   * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+   * server fills it from the bytes and resource name: magic bytes, plus a look inside
+   * gzip (a gzipped WARC is application/warc+gz), but no container detection.
    * </pre>
    *
    * <code>string content_type = 2;</code>
@@ -45,7 +47,9 @@ public interface DocumentOrBuilder extends
   java.lang.String getContentType();
   /**
    * <pre>
-   * Tika-detected MIME type
+   * Tika-detected MIME type. When a ParseBytes parse failed before detecting one, the
+   * server fills it from the bytes and resource name: magic bytes, plus a look inside
+   * gzip (a gzipped WARC is application/warc+gz), but no container detection.
    * </pre>
    *
    * <code>string content_type = 2;</code>
@@ -172,55 +176,55 @@ public interface DocumentOrBuilder extends
 
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
-  java.util.List<org.apache.tika.grpc.v2.ExtensionResult> 
-      getExtensionsList();
+  java.util.List<org.apache.tika.grpc.v2.EmbeddedDocument> 
+      getEmbeddedList();
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
-  org.apache.tika.grpc.v2.ExtensionResult getExtensions(int index);
+  org.apache.tika.grpc.v2.EmbeddedDocument getEmbedded(int index);
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
-  int getExtensionsCount();
+  int getEmbeddedCount();
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
-  java.util.List<? extends org.apache.tika.grpc.v2.ExtensionResultOrBuilder> 
-      getExtensionsOrBuilderList();
+  java.util.List<? extends org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder> 
+      getEmbeddedOrBuilderList();
   /**
    * <pre>
-   * Results that external parsers attached to this document (TIKA-4771). Tika's own
-   * parse never sets them: a composer appends them after calling Tika and the external
-   * parsers with the same bytes. One entry per contribution slot.
+   * The documents found inside this one, in the order Tika's recursive parse lists
+   * them: a WARC's records, an archive's entries, an email's attachments, and the
+   * documents inside those. Flat: nesting is in each one's path.
    * </pre>
    *
-   * <code>repeated .org.apache.tika.grpc.v2.ExtensionResult extensions = 40;</code>
+   * <code>repeated .org.apache.tika.grpc.v2.EmbeddedDocument embedded = 30;</code>
    */
-  org.apache.tika.grpc.v2.ExtensionResultOrBuilder getExtensionsOrBuilder(
+  org.apache.tika.grpc.v2.EmbeddedDocumentOrBuilder getEmbeddedOrBuilder(
       int index);
 }
